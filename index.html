@@ -1,183 +1,357 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <title>My Wepsite</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Rahaf — game designer and educational game developer. Explore interactive games, design work, and how we can build something playful together." />
+    <meta name="author" content="Rahaf" />
+    <meta name="theme-color" content="#0a0e1a" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Rahaf — Game Designer & Educational Game Developer" />
+    <meta property="og:description" content="Crafting playful, educational experiences — from concept and story to shippable games." />
+    <meta property="og:image" content="images/5852691238237619454.jpg" />
+
+    <title>Rahaf — Game Designer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-    
-    <header>
-        <a href="#" class="logo">My Website</a>
-        <nav class="navigation">
-            <a href="#services">Services</a>
-            <a href="#projects">projects</a>
-            <a href="#contact">Contact</a>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-        </nav>
+    <div class="progress-bar" id="scrollProgress" aria-hidden="true"></div>
+
+    <header class="site-header" id="header">
+        <div class="container header-inner">
+            <a href="#hero" class="logo">
+                <span class="logo-mark">R</span>
+                <span class="logo-text">Rahaf<em>.dev</em></span>
+            </a>
+
+            <nav class="navigation" id="primaryNav" aria-label="Primary">
+                <a href="#about">About</a>
+                <a href="#services">Services</a>
+                <a href="#projects">Projects</a>
+                <a href="#skills">Skills</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch color theme">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
+                </button>
+                <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
     </header>
 
+    <main id="main">
+        <section class="hero" id="hero">
+            <div class="hero-overlay" aria-hidden="true"></div>
+            <div class="container hero-inner">
+                <p class="hero-eyebrow">Hello, I'm Rahaf</p>
+                <h1 class="hero-title">
+                    I design games that
+                    <span class="typed"><span id="typedText"></span><span class="caret" aria-hidden="true"></span></span>
+                </h1>
+                <p class="hero-lead">
+                    Educational game designer and developer turning curriculum and curiosity
+                    into interactive worlds people actually want to play.
+                </p>
+                <div class="hero-cta">
+                    <a href="#projects" class="btn btn-primary">
+                        <i class="fas fa-gamepad" aria-hidden="true"></i> View my work
+                    </a>
+                    <a href="#contact" class="btn btn-ghost">Let's talk</a>
+                </div>
+                <div class="social-icons hero-social">
+                    <a href="https://wa.me/966547922360" aria-label="WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <a href="#about" class="scroll-cue" aria-label="Scroll to about">
+                <span></span>
+            </a>
+        </section>
 
-    <section class="main">
-        <div>
-            <h2>Hello, I'm Rahaf <br> <span>Games Design</span></h2>
-            <h3>I build educational games</h3>
-            <a href="#projects" class="main-btn">View my work</a>
-            <div class="social-icons">
-                <a href="#"><i class="fab fa-whatsapp"></i></a>
-                <a href="#"><i class="fab fa-twitter"></i></a>
-                <a href="#"><i class="fab fa-instagram"></i></a>
-                <a href="#"><i class="fab fa-facebook"></i></a>
+        <section class="about section" id="about">
+            <div class="container about-grid reveal">
+                <div class="about-copy">
+                    <p class="section-eyebrow">About me</p>
+                    <h2 class="section-title">Playful learning, built with intent</h2>
+                    <p>
+                        I'm a game designer focused on educational experiences. I take an idea
+                        from a blank page to a finished, playable game — writing the story,
+                        shaping the levels, and building the mechanics that make learning stick.
+                    </p>
+                    <p>
+                        My work sits where narrative, design, and code meet. I care about clean
+                        systems, honest feedback loops, and interfaces that feel good in the hand.
+                    </p>
+                    <div class="stats">
+                        <div class="stat">
+                            <span class="stat-num" data-count="6">0</span>
+                            <span class="stat-label">Games shipped</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-num" data-count="4">0</span>
+                            <span class="stat-label">Genres explored</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-num" data-count="3">0</span>
+                            <span class="stat-label">Engines & tools</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-card">
+                    <div class="about-card-inner">
+                        <i class="fas fa-dice-d20" aria-hidden="true"></i>
+                        <h3>Design philosophy</h3>
+                        <ul>
+                            <li><i class="fas fa-check" aria-hidden="true"></i> Learning goals drive the mechanics</li>
+                            <li><i class="fas fa-check" aria-hidden="true"></i> Every screen earns its place</li>
+                            <li><i class="fas fa-check" aria-hidden="true"></i> Ship, playtest, refine, repeat</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-        </div>
+        </section>
 
-    </section>
-    
-    <section class="cards" id="services">
-        <h2 class="title">Services</h2>
-        <div class="content">
-            <div class="card">
-                <div class="icon">
-                    <i class="fas fa-edit"></i>
+        <section class="services section" id="services">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="section-eyebrow">What I do</p>
+                    <h2 class="section-title">Services</h2>
                 </div>
-                <div class="info">
-                    <h3>Script Writing</h3>
-                    <p>Developing the game's plot and characters, and writing dialogues and interactions</p>
-                </div>
-            </div>
-            <div class="card">
-                <div class="icon">
-                    <i class="fas fa-code"></i>  
-                </div>
-                <div class="info">
-                    <h3>Game design</h3>
-                    <p>Design the game level to fit the story and create mockups for characters and environments</p>
-                </div>
-            </div>
-            <div class="card">
-                <div class="icon">
-                    <i class="fas fa-gamepad"></i>
-                </div>
-                <div class="info">
-                    <h3>Game development</h3>
-                    <p>Using game engines such as Unity or Unreal Engine, programming game mechanics and user experience</p>
+                <div class="cards">
+                    <article class="card reveal">
+                        <div class="card-icon"><i class="fas fa-feather-pointed" aria-hidden="true"></i></div>
+                        <h3>Script Writing</h3>
+                        <p>Developing plot and characters, then writing the dialogue and branching interactions that carry the game.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="card-icon"><i class="fas fa-pen-ruler" aria-hidden="true"></i></div>
+                        <h3>Game Design</h3>
+                        <p>Designing levels that fit the story and building mockups for characters, environments, and UI flow.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="card-icon"><i class="fas fa-gamepad" aria-hidden="true"></i></div>
+                        <h3>Game Development</h3>
+                        <p>Programming mechanics and user experience in engines like Unity and Unreal, from prototype to release.</p>
+                    </article>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
+        <section class="projects section" id="projects">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="section-eyebrow">Selected work</p>
+                    <h2 class="section-title">Projects</h2>
+                </div>
 
-    <section class="projects" id="projects">
-        <h2 class="title">Projects</h2>
-        <div class="content">
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/work1.jpg" />
+                <div class="filters reveal" role="tablist" aria-label="Filter projects">
+                    <button class="filter is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+                    <button class="filter" data-filter="strategy" role="tab" aria-selected="false">Strategy</button>
+                    <button class="filter" data-filter="arcade" role="tab" aria-selected="false">Arcade</button>
+                    <button class="filter" data-filter="action" role="tab" aria-selected="false">Action</button>
+                    <button class="filter" data-filter="adventure" role="tab" aria-selected="false">Adventure</button>
                 </div>
-                <div class="project-info">
-                    <p class="project-category">Script Writing & video production</p>
-                    <strong class="project-title">
-                       <span>Chess game</span>
-                       <a href="#" class="more-details">More Details</a>
-                    </strong>
-                </div>                
-            </div>
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/work2.jpg" />
-                </div>
-                <div class="project-info">
-                    <p class="project-category">Script Writing & video production</p>
-                    <strong class="project-title">
-                       <span>Rock paper scissors game</span>
-                       <a href="#" class="more-details">More Details</a>
-                    </strong>
-                </div>                
-            </div>
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/work3.jpg" />
-                </div>
-                <div class="project-info">
-                    <p class="project-category">Script Writing & video production</p>
-                    <strong class="project-title">
-                       <span>XO game</span>
-                       <a href="#" class="more-details">More Details</a>
-                    </strong>
-                </div>                
-            </div>
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/work4.jpg" />
-                </div>
-                <div class="project-info">
-                    <p class="project-category">Script Writing & video production</p>
-                    <strong class="project-title">
-                       <span>Snake game</span>
-                       <a href="#" class="more-details">More Details</a>
-                    </strong>
-                </div>                
-            </div>
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/work5.jpg." />
-                </div>
-                <div class="project-info">
-                    <p class="project-category">Script Writing & video production</p>
-                    <strong class="project-title">
-                       <span>Camping game</span>
-                       <a href="#" class="more-details">More Details</a>
-                    </strong>
-                </div>                
-            </div>
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/work6.jpg" />
-                </div>
-                <div class="project-info">
-                    <p class="project-category">Script Writing & video production</p>
-                    <strong class="project-title">
-                       <span>Fighting game</span>
-                       <a href="#" class="more-details">More Details</a>
-                    </strong>
-                </div>                
-            </div>
-        </div>
-      </section>
 
-      <section class="cards contact" id="contact">
-        <h2 class="title">Let's Work together</h2>
-        <div class="card">
-            <div class="icon">
-                <i class="fas fa-phone"></i>
+                <div class="content projects-grid">
+                    <article class="project-card reveal" data-category="strategy">
+                        <div class="project-image">
+                            <img src="images/work1.jpg" alt="Chess game project" loading="lazy" />
+                            <span class="project-tag">Strategy</span>
+                        </div>
+                        <div class="project-info">
+                            <p class="project-category">Design & development</p>
+                            <h3 class="project-title">Chess Game</h3>
+                            <a href="#" class="more-details">More details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </article>
+
+                    <article class="project-card reveal" data-category="arcade">
+                        <div class="project-image">
+                            <img src="images/work2.jpg" alt="Rock paper scissors game project" loading="lazy" />
+                            <span class="project-tag">Arcade</span>
+                        </div>
+                        <div class="project-info">
+                            <p class="project-category">Design & development</p>
+                            <h3 class="project-title">Rock Paper Scissors</h3>
+                            <a href="#" class="more-details">More details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </article>
+
+                    <article class="project-card reveal" data-category="strategy">
+                        <div class="project-image">
+                            <img src="images/work3.jpg" alt="Tic-tac-toe game project" loading="lazy" />
+                            <span class="project-tag">Strategy</span>
+                        </div>
+                        <div class="project-info">
+                            <p class="project-category">Design & development</p>
+                            <h3 class="project-title">XO Game</h3>
+                            <a href="#" class="more-details">More details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </article>
+
+                    <article class="project-card reveal" data-category="arcade">
+                        <div class="project-image">
+                            <img src="images/work4.jpg" alt="Snake game project" loading="lazy" />
+                            <span class="project-tag">Arcade</span>
+                        </div>
+                        <div class="project-info">
+                            <p class="project-category">Design & development</p>
+                            <h3 class="project-title">Snake Game</h3>
+                            <a href="#" class="more-details">More details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </article>
+
+                    <article class="project-card reveal" data-category="adventure">
+                        <div class="project-image">
+                            <img src="images/work5.jpg" alt="Camping adventure game project" loading="lazy" />
+                            <span class="project-tag">Adventure</span>
+                        </div>
+                        <div class="project-info">
+                            <p class="project-category">Design & development</p>
+                            <h3 class="project-title">Camping Game</h3>
+                            <a href="#" class="more-details">More details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </article>
+
+                    <article class="project-card reveal" data-category="action">
+                        <div class="project-image">
+                            <img src="images/work6.jpg" alt="Fighting game project" loading="lazy" />
+                            <span class="project-tag">Action</span>
+                        </div>
+                        <div class="project-info">
+                            <p class="project-category">Design & development</p>
+                            <h3 class="project-title">Fighting Game</h3>
+                            <a href="#" class="more-details">More details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </article>
+                </div>
+                <p class="projects-empty" id="projectsEmpty" hidden>No projects in this category yet.</p>
             </div>
-            <div class="info">
-                <h3>Phone</h3>
-                <a href="tel:+966547922360" class="mm_yy"><p>+966547922360</p></a>
+        </section>
+
+        <section class="skills section" id="skills">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="section-eyebrow">Toolbox</p>
+                    <h2 class="section-title">Skills</h2>
+                </div>
+                <div class="skills-grid reveal">
+                    <div class="skill">
+                        <div class="skill-head"><span>Game Design</span><span>90%</span></div>
+                        <div class="skill-track"><div class="skill-fill" data-level="90"></div></div>
+                    </div>
+                    <div class="skill">
+                        <div class="skill-head"><span>Unity & C#</span><span>85%</span></div>
+                        <div class="skill-track"><div class="skill-fill" data-level="85"></div></div>
+                    </div>
+                    <div class="skill">
+                        <div class="skill-head"><span>Scriptwriting</span><span>88%</span></div>
+                        <div class="skill-track"><div class="skill-fill" data-level="88"></div></div>
+                    </div>
+                    <div class="skill">
+                        <div class="skill-head"><span>UX for Games</span><span>80%</span></div>
+                        <div class="skill-track"><div class="skill-fill" data-level="80"></div></div>
+                    </div>
+                    <div class="skill">
+                        <div class="skill-head"><span>Level Design</span><span>82%</span></div>
+                        <div class="skill-track"><div class="skill-fill" data-level="82"></div></div>
+                    </div>
+                    <div class="skill">
+                        <div class="skill-head"><span>Prototyping</span><span>86%</span></div>
+                        <div class="skill-track"><div class="skill-fill" data-level="86"></div></div>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="card">
-            <div class="icon">
-                <i class="far fa-envelope"></i>
+        </section>
+
+        <section class="contact section" id="contact">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="section-eyebrow">Say hello</p>
+                    <h2 class="section-title">Let's work together</h2>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="contact-cards reveal">
+                        <a class="contact-card" href="tel:+966547922360">
+                            <div class="card-icon"><i class="fas fa-phone" aria-hidden="true"></i></div>
+                            <div>
+                                <h3>Phone</h3>
+                                <p>+966 54 792 2360</p>
+                            </div>
+                        </a>
+                        <a class="contact-card" href="mailto:rahafnk11@gmail.com">
+                            <div class="card-icon"><i class="far fa-envelope" aria-hidden="true"></i></div>
+                            <div>
+                                <h3>Email</h3>
+                                <p>rahafnk11@gmail.com</p>
+                            </div>
+                        </a>
+                        <a class="contact-card" href="https://wa.me/966547922360">
+                            <div class="card-icon"><i class="fab fa-whatsapp" aria-hidden="true"></i></div>
+                            <div>
+                                <h3>WhatsApp</h3>
+                                <p>Message me directly</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <form class="contact-form reveal" id="contactForm" novalidate>
+                        <div class="field">
+                            <label for="name">Name</label>
+                            <input type="text" id="name" name="name" autocomplete="name" required />
+                            <small class="error" data-for="name"></small>
+                        </div>
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" autocomplete="email" required />
+                            <small class="error" data-for="email"></small>
+                        </div>
+                        <div class="field">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" rows="4" required></textarea>
+                            <small class="error" data-for="message"></small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-paper-plane" aria-hidden="true"></i> Send message
+                        </button>
+                        <p class="form-note" id="formNote" role="status" aria-live="polite"></p>
+                    </form>
+                </div>
             </div>
-            <div class="info">
-                <h3>Email</h3>
-                <a href="mailto:rahafnk11@gmail.com" class="mm_yy"><p>rahafnk11@gmail.com</p></a>
-            </div>
-        </div>
-    </div>
-    </section>
+        </section>
+    </main>
 
     <footer class="footer">
-        <p class="footer-title">Copyrights @ <span>Rahaf Games</span></p>
-        <div class="social-icons">
-            <a href="#"><i class="fab fa-whatsapp"></i></a>
-            <a href="#"><i class="fab fa-twitter"></i></a>
-            <a href="#"><i class="fab fa-instagram"></i></a>
-            <a href="#"><i class="fab fa-facebook"></i></a>
+        <div class="container footer-inner">
+            <p class="footer-title">© <span id="year"></span> <span>Rahaf Games</span></p>
+            <div class="social-icons">
+                <a href="https://wa.me/966547922360" aria-label="WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+            </div>
         </div>
     </footer>
+
+    <button class="to-top" id="toTop" type="button" aria-label="Back to top">
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <script src="js/main.js" defer></script>
 </body>
 </html>
