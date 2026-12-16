@@ -13,12 +13,42 @@ if(en){
 }
 const langButton=document.querySelector('#lang'),themeButton=document.querySelector('#theme');
 langButton.textContent=en?'عربي':'EN';langButton.lang=en?'ar':'en';
-langButton.onclick=()=>{const l=en?'ar':'en';savePref('rahaf-lang',l);let u=new URL(location.href);u.searchParams.set('lang',l);location.replace(u.href)};
+const scrollKey='rahaf-lang-scroll:'+location.pathname;
+langButton.onclick=()=>{
+ const l=en?'ar':'en',u=new URL(location.href);
+ savePref('rahaf-lang',l);
+ u.searchParams.set('lang',l);
+ u.hash='';
+ const sections=[...document.querySelectorAll('header,main>section,footer')];
+ const index=sections.findIndex(el=>el.getBoundingClientRect().bottom>0);
+ const top=sections[index]?.getBoundingClientRect().top;
+ try{sessionStorage.setItem(scrollKey,JSON.stringify({url:u.href,index,top,y:scrollY}))}catch{}
+ history.scrollRestoration='manual';
+ location.replace(u.href);
+};
+try{
+ const saved=JSON.parse(sessionStorage.getItem(scrollKey));
+ sessionStorage.removeItem(scrollKey);
+ if(saved && saved.url===location.href){
+  history.scrollRestoration='manual';
+  window.addEventListener('load',()=>{
+   const el=document.querySelectorAll('header,main>section,footer')[saved.index];
+   const y=saved.index===0||saved.y<2?0:el?scrollY+el.getBoundingClientRect().top-saved.top:saved.y;
+   window.scrollTo({top:y,behavior:'instant'});
+   requestAnimationFrame(()=>{window.scrollTo({top:y,behavior:'instant'});history.scrollRestoration='auto'});
+  },{once:true});
+ }
+}catch{}
 function mode(m){root.dataset.mode=m;const day=m==='light';themeButton.textContent=day?'☾':'☀';themeButton.title=day?(en?'Dark mode':'الوضع الداكن'):(en?'Light mode':'الوضع الفاتح');themeButton.setAttribute('aria-label',themeButton.title);document.dispatchEvent(new Event('modechange'))}
-mode(readPref('rahaf-mode')||(mainPage?'dark':'light'));themeButton.onclick=()=>{mode(root.dataset.mode==='light'?'dark':'light');savePref('rahaf-mode',root.dataset.mode)};
+mode(readPref('rahaf-mode')||(mainPage||document.querySelector('#about')?'dark':'light'));themeButton.onclick=()=>{mode(root.dataset.mode==='light'?'dark':'light');savePref('rahaf-mode',root.dataset.mode)};
 if(mainPage){
 const player=document.querySelector('#player'),speech=document.querySelector('#speech');
 if(en){player.setAttribute('aria-label','Talk to Rahaf');document.querySelector('[name=customer]').placeholder='e.g. Nora';document.querySelector('#chat input').placeholder='Ask a question…';document.querySelector('#chat input').setAttribute('aria-label','Your question');document.querySelector('#close').setAttribute('aria-label','Close')}
 const lines=en?['Hi, I’m RAHAF ALNAKHEBI. How can I help?','Too many messages? I can help you automate replies.','Got a game idea? Let’s build the first level.','Need one link for all your work? Try my link page.','My kitten votes for the arcade. What about you?','Tell me about your project on WhatsApp!']:['أنا RAHAF ALNAKHEBI، وش أقدر أساعدك فيه؟','تضيع رسائل عملائك؟ أقدر أرتّب لك الردود تلقائيًا.','عندك فكرة لعبة؟ خلّينا نبني أول مرحلة مع بعض!','تبي تجمع شغلك برابط واحد؟ جرّب قالب الروابط.','قطّتي اختارت الألعاب 🐾 وأنت وش تختار؟','احكِ لي عن فكرتك على واتساب، وبساعدك تبدأ.'];
 let turn=0;player.onclick=()=>{speech.textContent=lines[turn++%lines.length];player.querySelector('.hint').textContent=en?'Next ✦':'التالي ✦';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)speech.animate([{opacity:0,transform:'translate(-50%,8px)'},{opacity:1,transform:'translateX(-50%)'}],{duration:220})};
 }
+
+
+
+const effectiveLang=en?'en':'ar';
+if(location.search.includes('lang='))savePref('rahaf-lang',effectiveLang);

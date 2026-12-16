@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 let typing;
 function welcome(){
- clearInterval(typing);const out=$('#hello'),msg=en?'Welcome to my world! Choose a level.':'حيّاك في عالمي! اختر تجربة وابدأ اللعب.';
+ clearInterval(typing);const out=$('#hello'),msg=en?'Welcome! Pick a project to explore.':'حيّاك! اختر مشروعًا وجرّبه بنفسك.';
  out.textContent='';let i=0;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){out.textContent=msg;return}
  typing=setInterval(()=>{out.textContent+=msg[i++];if(i>=msg.length)clearInterval(typing)},45);
@@ -58,13 +58,43 @@ function paintWorld(t){
 seed=56;const g=ctx.createLinearGradient(0,0,0,158);
 (root.dataset.mode==='light'?['#f8f5ff','#bee6ff','#d2c4ff','#ffcae5','#ffe5ad']:['#100929','#2e1465','#7535c5','#f585d8','#ffa499']).forEach((c,i)=>g.addColorStop(i/4,c));ctx.fillStyle=g;ctx.fillRect(0,0,256,208);
 for(let i=0;i<118;i++){let x=rnd()*256,y=rnd()*94;rect(x,y,1,1,Math.sin(t*2+i)>.1?'#fff9fb':'#bfa1fb77');if(i%14===0){rect(x-1,y,3,1,'#fff');rect(x,y-1,1,3,'#fff')}}
-for(let j=-30;j<=30;j++){let w=Math.floor(Math.sqrt(900-j*j));if(j<5||j%4!==0)rect(183-w,73+j,w*2,1,j<0?'#fff2ce':'#ffccb6')}
+for(let j=-30;j<=30;j++){let w=Math.floor(Math.sqrt(900-j*j));if(j<5||j%4!==0)rect(145-w,73+j,w*2,1,j<0?'#fff2ce':'#ffccb6')}
 function cloud(x,y,c){for(let i=0;i<8;i++){let h=2+Math.floor(rnd()*5);rect(x+i*6,y-h,8,h,c)}}
 for(let i=0;i<10;i++)cloud((rnd()*320+t*1.6)%320-60,54+rnd()*58,'#ffb3e655');
 for(let layer=0;layer<3;layer++){let c=(root.dataset.mode==='light'?['#c69ce2','#a99adf','#8e87d1']:['#9a50bd','#63379e','#42217b'])[layer];for(let x=0;x<256;x+=2){let y=Math.floor((104+layer*19+Math.sin(x*.058+layer)*13+Math.sin(x*.16)*5+rnd()*4)/2)*2;rect(x,y,2,208-y,c)}}
 for(let i=0;i<63;i++){let x=rnd()*256,y=135+rnd()*51,w=5+Math.floor(rnd()*12);rect(x,y,w,208-y,root.dataset.mode==='light'?'#7c75ba':'#25134f');for(let k=0;k<4;k++)rect(x+2,y+4+k*5,2,2,rnd()<.5?'#cc68fc':'#5636a2')}
-for(let [x,y] of [[42,81],[199,115],[66,159]]){let h=y+Math.sin(t*2+x)*3;for(let i=-7;i<=7;i++){let w=Math.floor((8-Math.abs(i))*.7);rect(x-w,h+i,w,1,'#ccfff5');rect(x,h+i,w,1,'#51edc7')}}
-for(let i=0;i<42;i++)rect(rnd()*256,203-(rnd()*116+t*(2+i%4))%116,1,2,'#fff8b6');
+
+// Rooftop skyline. Keep the silhouette readable at handheld sizes.
+const day=root.dataset.mode==='light',ink=day?'#413660':'#100b2a',edge=day?'#795798':'#482574';
+const glow=day?'#ffdaa6':'#ffaced';
+for(let i=0;i<8;i++){
+ const x=i*31+4,y=121+Math.floor(rnd()*27);
+ rect(x,y,19,85,edge);rect(x+4,y-4,10,4,edge);
+ rect(x+9,y-13,1,12,edge);rect(x+9,y-14,1,1,glow);
+ for(let j=0;j<5;j++)for(let k=0;k<3;k++)if(rnd()>.38)rect(x+3+k*5,y+4+j*6,2,3,rnd()<.5?'#ad6df5':glow);
+}
+for(let j=0;j<2;j++)for(let x=0;x<23;x++){
+ let yy=70+j*12+Math.sin(x/23*3.14)*4;
+ rect(x,yy,1,1,ink);
+}
+rect(22,61,3,135,ink);rect(13,68,22,2,ink);rect(17,64,2,6,ink);rect(28,64,2,6,ink);
+rect(17,82,13,10,ink);rect(20,83,2,8,edge);
+rect(0,170,154,40,ink);rect(0,169,155,2,edge);rect(0,168,155,1,glow);rect(0,174,155,2,edge);
+for(let x=7;x<150;x+=23)rect(x,169,1,7,ink);
+// Small cat from behind. Ears, scarf, paws and curled tail.
+const cx=108,cy=168;
+for(let k=0;k<36;k++){
+ let x=cx-9-k*.86,y=cy-2+Math.sin(k*.17)*2.7-Math.max(0,k-26)*(.85+.5*Math.sin(t*2));
+ rect(x,y-3,4,4,ink);
+}
+const cat=['#...............#','##.............##','###...........###','####.#######.####','#################','#################','#################','#################','.###############.','..#############..','...###########...','....#########....','...###########...','...###########...','..#############..','..#############..','.###############.','.###############.','.###############.','..#############..'];
+cat.forEach((row,j)=>[...row].forEach((pix,i)=>{if(pix==='#'){rect(cx+i*2-16,cy-40+2*j,2,2,ink);if(j===0||cat[j-1][i]!=='#')rect(cx+i*2-16,cy-40+2*j,2,1,glow)}}));
+rect(cx-9,cy-19,20,2,'#63edd1');rect(cx+8,cy-18,4,3,'#48baa9');
+for(let i=0;i<15;i++)rect(cx+11+i,cy-18+2*Math.sin(i*.38-t*2),2,2,'#63edd1');
+for(let k=0;k<22;k++){let x=212-(t*36%335)+k,y=15+(212-x)*.36;if(y<78&&k%2===0)rect(x,y,2,1,k<5?'#fffbe0':'#ffffff66')}
+
+for(let i=0;i<42;i++)rect(rnd()*256,119-(rnd()*98+t*(2+i%4))%98,1,2,'#fff8b6');
 }
 document.addEventListener("modechange",()=>paintWorld(0));paintWorld(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let time=0;setInterval(()=>{if(!document.hidden&&world.getBoundingClientRect().bottom>0)paintWorld(time+=.09)},90)}
+
 
