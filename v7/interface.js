@@ -41,9 +41,6 @@ try{
 }catch{}
 function mode(m){root.dataset.mode=m;const day=m==='light';themeButton.textContent=day?'☾':'☀';themeButton.title=day?(en?'Dark mode':'الوضع الداكن'):(en?'Light mode':'الوضع الفاتح');themeButton.setAttribute('aria-label',themeButton.title);document.dispatchEvent(new Event('modechange'))}
 mode(readPref('rahaf-mode')||(mainPage||document.querySelector('#about,.catalog')?'dark':'light'));themeButton.onclick=()=>{mode(root.dataset.mode==='light'?'dark':'light');savePref('rahaf-mode',root.dataset.mode)};
-if(mainPage){
-if(en){document.querySelector('#chat input').placeholder='Ask a question…';document.querySelector('#chat input').setAttribute('aria-label','Your question');document.querySelector('#close').setAttribute('aria-label','Close')}
-}
 const effectiveLang=en?'en':'ar';
 if(location.search.includes('lang='))savePref('rahaf-lang',effectiveLang);
 

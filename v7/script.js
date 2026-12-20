@@ -1,29 +1,3 @@
-const $=s=>document.querySelector(s);
-const wa='https://wa.me/966553781638';
-const box=$('aside'),field=$('#chat input'),log=$('#log');
-function show(on){box.hidden=!on;$('.float').setAttribute('aria-expanded',String(on));if(on)field.focus();else $('.float').focus()}
-document.querySelectorAll('.ask').forEach(b=>b.onclick=()=>show(box.hidden));$('#close').onclick=()=>show(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)show(false)});
-const rules=[
-[/كم سعر|سعر|اسعار|تكلف|ميزاني|بكم|cost|price|pricing|budget/,'السعر والمدة حسب تفاصيل المشروع. ارسل نوع المشروع والموعد المطلوب لرهف عشان تحدد لك عرضًا مناسبًا.',wa],
-[/تواصل|واتس|ايميل|بريد|رقم|contact|email|whatsapp/,'راسل رهف على rahafalnakhibi@gmail.com أو واتساب.',wa],
-[/لعب|لعاب|ماريو|شطرنج|game|mario/,'رهف تطوّر ألعاب متصفح. جرّب ماريو أو الشطرنج وبقية الألعاب من الاستوديو.','projects.html#projects'],
-[/ربط|اتمت|ارسال|بوت|ذكاء|عميل|عملاء|automation|\bai\b/,'تطوّر رهف مسارات تستقبل الطلب وتخصص الرد حسب نوع الخدمة. حدّد احتياجك في نموذج التواصل.','#contact'],
-[/لينك|روابط|linktree|link|bio/,'رهف تصمم صفحات تجمع حساباتك وخدماتك بهوية واحدة. هذا قالب وردي للتجربة.','links/index.html'],
-[/تكنو|تيكنو|ريبو|مجتمع|techno|community/,'شاركت رهف في تأسيس مجتمع TechnoRepos وتقود مسار الذكاء الاصطناعي.','https://link-technorepos.netlify.app/'],
-[/github|جيت|قيت/,'هذه مشاريع رهف العامة على GitHub.','https://github.com/rahafnk'],
-[/روفي|كيف تعمل|rovi/,'أنا روفي، مساعد محلي بإجابات معدّة مسبقًا. ما أحفظ محادثتك ولا أرسلها لخدمة خارجية.'],
-[/هلا|مرحبا|سلام|رهف|خدمات|hello|services|rahaf|hi\b/,'أهلًا! رهف طالبة تقنية معلومات. أقدر أعرّفك على مشاريعها في البرمجة والألعاب. وش يهمك؟']
-];
-function say(s,cls='',url){
- const p=document.createElement('p');p.textContent=s;p.className=cls;
- if(url){let a=document.createElement('a');a.href=url;a.textContent=en?(url===wa?' WhatsApp ↗':' Explore ↗'):url===wa?' فتح واتساب ↗':' عرض المزيد ↗';a.onclick=()=>show(false);p.append(a)}
- log.append(p);log.scrollTop=log.scrollHeight;
-}
-function ask(q){q=q.trim();if(!q)return;say(q,'user');field.value='';
- const normalized=q.toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ً-ْـ]/g,'');
- const [,answer,url]=rules.find(([r])=>r.test(normalized))||[null,'ما عندي إجابة مؤكدة لهذا السؤال. تقدر تسأل رهف مباشرة.',wa];say(en?(['Pricing depends on the scope. Send Rahaf your brief and deadline for a quote.','Email rahafalnakhibi@gmail.com or contact Rahaf on WhatsApp.','Play one of six browser games in the arcade.','Rahaf builds workflows that personalize customer replies. Describe your needs in the contact form.','Try the customizable pink link page.','Rahaf co-founded TechnoRepos and leads its AI learning track.','Find Rahaf’s public work on GitHub.','I use local preset answers. I don’t store your chat or send it to a server.','Hi! Ask me about automation, games or personal link pages.'][rules.findIndex(([r])=>r.test(normalized))]||'Please ask Rahaf directly about that.'):answer,'',url)}
-$('#chat').onsubmit=e=>{e.preventDefault();ask(field.value)};$('#topics').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)};
 const world=document.querySelector('#world'),ctx=world.getContext('2d');
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
 let seed=56;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
@@ -72,11 +46,6 @@ document.addEventListener("modechange",()=>paintWorld(0));paintWorld(0);if(!matc
 
 
 
-const roviCard=document.querySelector('.rovi-card');
-roviCard.setAttribute('aria-label',roviCard.textContent);
-const icon=document.querySelector('.float svg').cloneNode(true);
-icon.querySelectorAll('defs').forEach(item=>item.remove());
-roviCard.prepend(icon);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
  const appear=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
@@ -85,5 +54,31 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObser
    appear.unobserve(entry.target);
   });
  });
- document.querySelectorAll('.shortcut,#profile article,.offers article,#community>div').forEach(el=>appear.observe(el));
+ document.querySelectorAll('.portfolio-facts,.profile-intro,.offers article,#community>div').forEach(el=>appear.observe(el));
 }
+
+const ribbon=document.querySelector('#wall'), motionButton=document.querySelector('#gallery-motion');
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+const motionText=(moving)=>en?(moving?'Pause gallery motion':'Play gallery motion'):(moving?'إيقاف حركة الصور':'تشغيل حركة الصور');
+const projectTiles=[...ribbon.querySelectorAll(':scope > .tile')];
+const track=document.createElement('div');track.className='ribbon-track';
+const originals=document.createElement('div');originals.className='ribbon-set';
+originals.append(...projectTiles);track.append(originals);ribbon.append(track);ribbon.classList.add('is-ribbon');
+function setGalleryMotion(on){
+ let copies=track.querySelectorAll('.is-copy');
+ if(on&&!copies.length){
+  for(let n=0;n<2;n++){
+   const duplicate=originals.cloneNode(true);
+   duplicate.classList.add('is-copy');duplicate.setAttribute('aria-hidden','true');
+   duplicate.querySelectorAll("a").forEach(link=>link.tabIndex=-1);track.append(duplicate);
+  }
+ }else if(!on)copies.forEach(copy=>copy.remove());
+ if(on)ribbon.scrollLeft=0;
+ ribbon.dataset.moving=String(on);motionButton.textContent=motionText(on);
+}
+motionButton.hidden=motionPreference.matches;
+setGalleryMotion(!motionPreference.matches);
+motionButton.addEventListener('click',()=>setGalleryMotion(ribbon.dataset.moving!=='true'));
+ribbon.addEventListener('focusin',ev=>{if(ev.target.closest('.tile')&&ribbon.dataset.moving==='true')setGalleryMotion(false)});
+ribbon.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'&&!ev.target.closest('a')&&ribbon.dataset.moving==='true')setGalleryMotion(false)});
+motionPreference.addEventListener('change',ev=>{motionButton.hidden=ev.matches;setGalleryMotion(!ev.matches)});

@@ -1,0 +1,75 @@
+/* V7 profile refresh. Keep the established theme, navigation and project links. */
+#home #studio{position:relative;isolation:isolate;overflow:hidden}
+.hero-scene{position:absolute;z-index:-1;inset:0;pointer-events:none;display:grid;place-items:center;
+mask-image:radial-gradient(ellipse 48% 66% at 50% 56%,#000 13%,transparent 100%)}
+.hero-scene canvas{display:block;width:min(94%,66rem);height:108%;object-fit:cover;object-position:50% 74%;filter:blur(4px) saturate(.8);opacity:.29}
+[data-mode=light] .hero-scene canvas{opacity:.23}
+#home .wall{grid-template-columns:repeat(4,minmax(0,1fr));margin-inline:clamp(16px,5vw,72px);mask-image:none}
+#home .wall .tile{aspect-ratio:1.45}
+#home .wall .tile img{transform-origin:center}
+#home .wall .tile:is(:hover,:focus-visible) img{animation:none;transform:scale(1.055)}
+
+@keyframes portfolio-rise{from{transform:translateY(12px);opacity:.25}to{transform:translateY(0);opacity:1}}
+#selected .stage img,.arcade img{transition:transform .55s ease}
+#selected a:is(:hover,:focus-visible) .stage img,.arcade a:is(:hover,:focus-visible) img{transform:scale(1.04)}
+@supports (animation-timeline:view()){
+  #selected .stage img,.arcade img{animation:portfolio-rise linear both;animation-timeline:view();animation-range:entry 4% cover 28%}
+}
+.portfolio-facts{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:70rem;margin:32px auto 58px;padding-inline:20px}
+.portfolio-facts li{display:flex;align-items:center;min-width:0;gap:12px;padding:14px;border:1px solid #9988ff3d;background:var(--panel);border-radius:16px}
+.portfolio-facts svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:var(--mint);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.portfolio-facts strong,.portfolio-facts span{display:block;overflow-wrap:anywhere}
+.portfolio-facts strong{color:var(--tone);line-height:1.4;font-size:clamp(.9rem,1.4vw,1.13rem)}
+.portfolio-facts span{color:var(--mut);font-size:.81rem}
+#home #profile.profile-home{display:block}
+.profile-intro{max-width:720px;margin-bottom:48px}
+.profile-intro p,.about-story p{color:var(--mut);line-height:1.85}
+.profile-intro a,.profile-card a,.about-hero a{color:var(--mint);text-decoration:underline;text-underline-offset:.24em}
+.profile-intro a+a{margin-inline-start:1rem}
+.profile-section{margin-block:46px}
+#profile #skills.profile-section{margin-block:46px;padding:0;background:transparent}
+.profile-section h2,.profile-intro h2{margin:0 0 20px;font-size:clamp(1.6rem,3vw,2.35rem)}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px}
+.profile-card{padding:19px 20px;border:1px solid #9988ff40;border-radius:17px;background:var(--panel);color:var(--tone);min-width:0}
+.profile-card h3{margin:.42rem 0 .5rem;font-size:1.15rem;line-height:1.45;overflow-wrap:anywhere}
+.profile-card p{margin:.25rem 0;color:var(--mut);line-height:1.72;font-size:.94rem}
+.profile-card a{display:inline-block;margin-top:.62rem}
+.card-kicker{color:var(--mint);font-size:.78rem;font-weight:700;letter-spacing:.01em}
+.about-page{width:min(92%,1050px);margin:auto;padding-block:42px 60px}
+.about-page .about-hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:22px;align-items:center;padding:20px 0 34px}
+.about-hero h1{font-size:clamp(2.4rem,6vw,4.7rem);margin:.4rem 0;line-height:1.2;color:var(--tone)}
+.about-hero p{margin:.4rem 0;color:var(--mut)}
+.about-hero .card-kicker{color:var(--mint)}
+.about-story p+p{margin-top:.9rem}
+.spotlight .profile-card{border-inline-start:4px solid var(--violet)}
+@media(max-width:850px){
+ #home .wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-inline:5%}
+ #home .wall .tile:nth-child(n){grid-area:auto;display:block}
+ #home .wall .tile span{opacity:1;font-size:.72rem;inset:auto 5px 5px}
+ .portfolio-facts{grid-template-columns:repeat(2,minmax(0,1fr));margin-block:22px 34px;gap:8px}
+ .portfolio-facts li{padding:10px;gap:8px}
+ .portfolio-facts svg{flex-basis:21px;width:21px;height:21px}
+ .about-page .about-hero{grid-template-columns:1fr;gap:16px}
+ .hero-scene{mask-image:radial-gradient(ellipse 75% 65% at 50% 56%,#000 13%,transparent 100%)}
+}
+@media(prefers-reduced-motion:reduce){
+ #home .wall .tile img,#selected .stage img,.arcade img{animation:none;transition:none}
+}
+
+/* Moving two-row ribbon. Real links stay in the first set; copies are decorative. */
+.wall-wrap{direction:ltr;container-type:inline-size}
+.gallery-toolbar{display:flex;justify-content:flex-end;margin:0 5% 9px}
+#gallery-motion{border:1px solid #9988ff60;border-radius:2rem;background:var(--panel);color:var(--tone);font:inherit;font-size:.8rem;padding:.36rem .8rem;cursor:pointer}
+#home .wall.is-ribbon{display:block;margin:0 5%;overflow-x:auto;scrollbar-width:thin;border-radius:14px}
+.ribbon-track{display:flex;width:max-content}
+.ribbon-set{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max(218px,22cqw);gap:12px;padding-inline-end:12px}
+#home .wall.is-ribbon .tile{aspect-ratio:1.58}
+#home .wall[data-moving="true"]{overflow-x:hidden}
+#home .wall[data-moving="true"] .ribbon-track{animation:project-ribbon 38s linear infinite}
+#home .wall[data-moving="true"]:is(:hover,:focus-within) .ribbon-track{animation-play-state:paused}
+@keyframes project-ribbon{to{transform:translateX(-33.333333%)}}
+@media(max-width:600px){.ribbon-set{grid-auto-columns:54cqw;gap:8px;padding-inline-end:8px}}
+@media(prefers-reduced-motion:reduce){
+ #home .wall[data-moving="true"]{overflow-x:auto}
+ #home .wall .ribbon-track{animation:none!important}
+}
