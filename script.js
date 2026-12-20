@@ -1,32 +1,5 @@
 const $=s=>document.querySelector(s);
-let typing;
-function welcome(){
- clearInterval(typing);const out=$('#hello'),msg=en?'Welcome! Pick a project to explore.':'حيّاك! اختر مشروعًا وجرّبه بنفسك.';
- out.textContent='';let i=0;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){out.textContent=msg;return}
- typing=setInterval(()=>{out.textContent+=msg[i++];if(i>=msg.length)clearInterval(typing)},45);
-}
-$('#run').onclick=welcome;welcome();
-const games=[['mario','Super Mario Run'],['chess','الشطرنج'],['bike-rider','سباق الدراجات'],['zoo','حارس الحديقة'],['rock-paper-scissors','حجر، ورقة، مقص'],['flappy-bird','Flappy Bird']];
-for(const [id,title] of games){
- const card=document.createElement('a');card.href='games/'+id+'/index.html';
- card.innerHTML=(id==='mario'?'<div class="scene"></div>':'<img loading="lazy" alt="" src="images/projects/'+id+'.jpg">')+(en?({chess:'Chess',zoo:'Zoo Keeper','bike-rider':'Bike Rider','rock-paper-scissors':'Rock Paper Scissors'}[id]||title):title)+' ↗';$('.arcade').append(card);
-}
 const wa='https://wa.me/966553781638';
-const bot=$('#bot'), send=$('#send'), reply=$('#reply');
-let pending=[];
-bot.oninput=()=>{pending.forEach(clearTimeout);send.hidden=true;reply.textContent='';bot.querySelectorAll('i').forEach(el=>el.classList.remove('on'))};
-bot.onsubmit=e=>{
- e.preventDefault();bot.oninput();
- const name=bot.customer.value.trim(),service=bot.service.value;
- if(!name){reply.textContent=en?'Enter your name.':'أدخل الاسم أولًا';return}
- const detail={'تطوير لعبة':'فكرة اللعبة والفئة العمرية','صفحة روابط':'الألوان والروابط المطلوبة','مساعد ذكي':'الأسئلة التي تتكرر عند العملاء','أتمتة التواصل':'قنوات التواصل وخطوات المتابعة'}[service];
- bot.querySelectorAll('i').forEach((el,i)=>pending.push(setTimeout(()=>{
- el.classList.add('on');if(i===2){
- reply.textContent=en?'Reply preview — Hi '+name+'! Thanks for asking about '+service+'. Could you share '+['your contact channels and current process','your game idea and intended players','your colors and links','your most frequent customer questions'][bot.service.selectedIndex]+'?':'معاينة الرد على العميل — أهلًا '+name+'! شكرًا لاهتمامك بخدمة '+service+'. ممكن ترسل لنا تفاصيل عن '+detail+'؟';
- send.href=wa+'?text='+encodeURIComponent(en?'Hi Rahaf, I’m '+name+' and I’m interested in '+service+'.':'مرحبًا رهف، أنا '+name+' وأرغب في '+service+'.');send.hidden=false;
- }},i*320)));
-};
 const box=$('aside'),field=$('#chat input'),log=$('#log');
 function show(on){box.hidden=!on;$('.float').setAttribute('aria-expanded',String(on));if(on)field.focus();else $('.float').focus()}
 document.querySelectorAll('.ask').forEach(b=>b.onclick=()=>show(box.hidden));$('#close').onclick=()=>show(false);
@@ -34,13 +7,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden)show(fa
 const rules=[
 [/كم سعر|سعر|اسعار|تكلف|ميزاني|بكم|cost|price|pricing|budget/,'السعر والمدة حسب تفاصيل المشروع. ارسل نوع المشروع والموعد المطلوب لرهف عشان تحدد لك عرضًا مناسبًا.',wa],
 [/تواصل|واتس|ايميل|بريد|رقم|contact|email|whatsapp/,'راسل رهف على rahafalnakhibi@gmail.com أو واتساب.',wa],
-[/لعب|لعاب|ماريو|شطرنج|game|mario/,'رهف تطوّر ألعاب متصفح. جرّب ماريو أو الشطرنج وبقية الألعاب من الاستوديو.','#projects'],
-[/ربط|اتمت|ارسال|بوت|ذكاء|عميل|عملاء|automation|\bai\b/,'تطوّر رهف مسارات تستقبل الطلب وتخصص الرد حسب نوع الخدمة. جرّب نموذج الإرسال هنا.','#automation'],
+[/لعب|لعاب|ماريو|شطرنج|game|mario/,'رهف تطوّر ألعاب متصفح. جرّب ماريو أو الشطرنج وبقية الألعاب من الاستوديو.','projects.html#projects'],
+[/ربط|اتمت|ارسال|بوت|ذكاء|عميل|عملاء|automation|\bai\b/,'تطوّر رهف مسارات تستقبل الطلب وتخصص الرد حسب نوع الخدمة. حدّد احتياجك في نموذج التواصل.','#contact'],
 [/لينك|روابط|linktree|link|bio/,'رهف تصمم صفحات تجمع حساباتك وخدماتك بهوية واحدة. هذا قالب وردي للتجربة.','links/index.html'],
-[/تكنو|تيكنو|ريبو|مجتمع|techno|community/,'رهف مؤسسة مشاركة ونائبة المديرة في مجتمع Techno Repos.','https://link-technorepos.netlify.app/'],
+[/تكنو|تيكنو|ريبو|مجتمع|techno|community/,'شاركت رهف في تأسيس مجتمع TechnoRepos وتقود مسار الذكاء الاصطناعي.','https://link-technorepos.netlify.app/'],
 [/github|جيت|قيت/,'هذه مشاريع رهف العامة على GitHub.','https://github.com/rahafnk'],
 [/روفي|كيف تعمل|rovi/,'أنا روفي، مساعد محلي بإجابات معدّة مسبقًا. ما أحفظ محادثتك ولا أرسلها لخدمة خارجية.'],
-[/هلا|مرحبا|سلام|رهف|خدمات|hello|services|rahaf|hi\b/,'أهلًا! رهف متخصصة في الذكاء الاصطناعي والأتمتة وتصميم الألعاب وصفحات الروابط. وش يهمك؟']
+[/هلا|مرحبا|سلام|رهف|خدمات|hello|services|rahaf|hi\b/,'أهلًا! رهف طالبة تقنية معلومات. أقدر أعرّفك على مشاريعها في البرمجة والألعاب. وش يهمك؟']
 ];
 function say(s,cls='',url){
  const p=document.createElement('p');p.textContent=s;p.className=cls;
@@ -49,7 +22,7 @@ function say(s,cls='',url){
 }
 function ask(q){q=q.trim();if(!q)return;say(q,'user');field.value='';
  const normalized=q.toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ً-ْـ]/g,'');
- const [,answer,url]=rules.find(([r])=>r.test(normalized))||[null,'ما عندي إجابة مؤكدة لهذا السؤال. تقدر تسأل رهف مباشرة.',wa];say(en?(['Pricing depends on the scope. Send Rahaf your brief and deadline for a quote.','Email rahafalnakhibi@gmail.com or contact Rahaf on WhatsApp.','Play one of six browser games in the arcade.','Rahaf builds workflows that personalize customer replies. Try the message composer.','Try the customizable pink link page.','Rahaf is co-founder and deputy director of Techno Repos.','Find Rahaf’s public work on GitHub.','I use local preset answers. I don’t store your chat or send it to a server.','Hi! Ask me about automation, games or personal link pages.'][rules.findIndex(([r])=>r.test(normalized))]||'Please ask Rahaf directly about that.'):answer,'',url)}
+ const [,answer,url]=rules.find(([r])=>r.test(normalized))||[null,'ما عندي إجابة مؤكدة لهذا السؤال. تقدر تسأل رهف مباشرة.',wa];say(en?(['Pricing depends on the scope. Send Rahaf your brief and deadline for a quote.','Email rahafalnakhibi@gmail.com or contact Rahaf on WhatsApp.','Play one of six browser games in the arcade.','Rahaf builds workflows that personalize customer replies. Describe your needs in the contact form.','Try the customizable pink link page.','Rahaf co-founded TechnoRepos and leads its AI learning track.','Find Rahaf’s public work on GitHub.','I use local preset answers. I don’t store your chat or send it to a server.','Hi! Ask me about automation, games or personal link pages.'][rules.findIndex(([r])=>r.test(normalized))]||'Please ask Rahaf directly about that.'):answer,'',url)}
 $('#chat').onsubmit=e=>{e.preventDefault();ask(field.value)};$('#topics').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)};
 const world=document.querySelector('#world'),ctx=world.getContext('2d');
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -98,3 +71,19 @@ for(let i=0;i<42;i++)rect(rnd()*256,119-(rnd()*98+t*(2+i%4))%98,1,2,'#fff8b6');
 document.addEventListener("modechange",()=>paintWorld(0));paintWorld(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let time=0;setInterval(()=>{if(!document.hidden&&world.getBoundingClientRect().bottom>0)paintWorld(time+=.09)},90)}
 
 
+
+const roviCard=document.querySelector('.rovi-card');
+roviCard.setAttribute('aria-label',roviCard.textContent);
+const icon=document.querySelector('.float svg').cloneNode(true);
+icon.querySelectorAll('defs').forEach(item=>item.remove());
+roviCard.prepend(icon);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
+ const appear=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(!entry.isIntersecting)return;
+   entry.target.animate([{transform:'translateY(18px)',opacity:.4},{transform:'none',opacity:1}],{duration:480,easing:'ease-out'});
+   appear.unobserve(entry.target);
+  });
+ });
+ document.querySelectorAll('.shortcut,#profile article,.offers article,#community>div').forEach(el=>appear.observe(el));
+}
