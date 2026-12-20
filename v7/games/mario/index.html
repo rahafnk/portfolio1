@@ -1,0 +1,16 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Super Mario Run · Rahaf</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1126;color:white;font:18px/1.7 Arial;text-align:center}main{max-width:960px;margin:auto;padding:18px}nav{display:flex;justify-content:space-between;align-items:center}button,a{color:white;background:#194fe3;border:none;text-decoration:none;font:inherit;padding:8px 16px;border-radius:24px;cursor:pointer}h1{font:bold clamp(26px,6vw,56px) Arial;letter-spacing:-1px}#board{display:block;position:relative;width:100%;padding:0;height:clamp(235px,49vh,460px);overflow:hidden;touch-action:manipulation;background:linear-gradient(#54c9ff,#efffff);border-bottom:16px solid #47b645;container-type:inline-size}img{position:absolute;bottom:0;left:0;pointer-events:none}#sky{top:5%;width:90%}#hero{left:5%;width:16%}#pipe{width:7%;height:8cqw}strong{position:absolute;top:26%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:10px 22px;background:#091937de;border-radius:26px;font-size:17px}output{display:block;margin:15px}</style><main><nav><a href="../../projects.html#projects">العودة للألعاب</a><button id="pause">إيقاف مؤقت</button></nav><h1>Super Mario Run</h1><output></output><button id="board" aria-label="العب واقفز"><img id="sky" src="clouds.png" alt=""><img id="hero" src="mario.gif" alt=""><img id="pipe" src="pipe.png" alt=""><strong>اضغط للبدء</strong></button><p>المس الشاشة أو اضغط المسافة للقفز · P للإيقاف</p></main><script>
+const $=s=>document.querySelector(s),msg=$('strong'),board=$('#board');
+let x=84,y=0,v=0,score=0,best=0,state='ready',last=0;
+try{best=Number(localStorage.getItem('rahafRunner'))||0}catch{}
+function paint(){$('#pipe').style.left=x+'%';$('#hero').style.bottom=y+'cqw';$('output').textContent='النتيجة '+score+'   •   أفضل نتيجة '+best}
+function play(){if(state==='pause'){pause();return}if(state!=='run'){x=88;y=v=score=0;state='run';msg.hidden=true;paint();return}if(y===0)v=68}
+function pause(){if(!['run','pause'].includes(state))return;state=state==='run'?'pause':'run';msg.hidden=state==='run';msg.textContent='اضغط للمتابعة';$('#pause').textContent=msg.hidden?'إيقاف مؤقت':'متابعة'}
+$('#pause').onclick=e=>{pause();e.currentTarget.blur()};board.onclick=play;
+document.onkeydown=e=>{if(e.repeat||e.target.closest('a'))return;if(e.code==='KeyP')pause();if(['Space','ArrowUp'].includes(e.code)){e.preventDefault();play()}};
+document.onvisibilitychange=()=>{if(document.hidden&&state==='run')pause()};
+function loop(t){let dt=Math.min((t-last)/1000,.033);last=t;
+if(state==='run'){x-=dt*Math.min(73,43+score*1.6);v-=dt*154;y=Math.max(0,y+v*dt);if(!y)v=0;
+if(x<17&&x>2&&y<7.3){state='over';msg.hidden=false;msg.textContent='انتهت الجولة · اضغط للإعادة'}
+if(x< -7){x=102;score++;best=Math.max(best,score);try{localStorage.setItem('rahafRunner',best)}catch{}}
+paint()}requestAnimationFrame(loop)}paint();requestAnimationFrame(loop)
+</script></html>

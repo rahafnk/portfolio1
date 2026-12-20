@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoo Keeper | Rahaf Alnakhebi</title>
+<style>
+  :root { --bg:#0b1020; --panel:#141b33; --line:#26304f; --text:#e8ecf8; --muted:#93a0c4; --accent:#5b8cff; --good:#3ecf8e; --bad:#ff6b6b; --gold:#f2c14e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(1200px 600px at 50% -10%, #17224a, var(--bg)) fixed; color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; min-height: 100vh; }
+  .topbar { max-width: 1340px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; }
+  .topbar a { color: var(--muted); text-decoration: none; font-size: 14px; } .topbar a:hover { color: #fff; }
+  .topbar h1 { font-size: 16px; font-weight: 600; letter-spacing: .08em; }
+  .layout { max-width: 1340px; margin: 0 auto; padding: 0 16px 24px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .map { flex: 1 1 640px; min-width: 300px; max-width: 960px; position: relative; }
+  canvas { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); cursor: default; touch-action: none; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .toasts { position: absolute; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .toast { background: rgba(10,16,36,.88); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; font-size: 13px; animation: fade 4s forwards; }
+  .toast.bad { border-color: var(--bad); } .toast.good { border-color: var(--good); }
+  @keyframes fade { 0%,80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(6px); } }
+  .side { width: 330px; max-width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .card h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .stats div span { display: block; font-size: 11px; color: var(--muted); } .stats div b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stars { display: inline-flex; gap: 2px; }
+  .stars i { font-style: normal; color: #39425f; }
+  .bar { height: 6px; background: #0e1530; border-radius: 4px; overflow: hidden; margin-top: 4px; } .bar > div { height: 100%; background: var(--accent); width: 0; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tabs button, .btn { background: #0e1530; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+  .tabs button.on, .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); } .btn:disabled { opacity: .4; cursor: default; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tool { text-align: left; padding: 8px 10px; background: #0e1530; border: 1px solid var(--line); border-radius: 9px; color: var(--text); cursor: pointer; font-family: inherit; }
+  .tool b { display: block; font-size: 13px; } .tool span { font-size: 11px; color: var(--muted); }
+  .tool.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin: 6px 0; font-size: 13px; }
+  .row small { color: var(--muted); }
+  .mini { height: 5px; width: 70px; background: #0e1530; border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; } .mini i { display: block; height: 100%; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .goal { font-size: 12.5px; margin: 6px 0; display: flex; justify-content: space-between; gap: 8px; } .goal.done { color: var(--good); }
+  .warn { color: var(--gold); font-size: 12px; margin-top: 6px; }
+</style>
+<link rel="stylesheet" href="../arcade.css"><script defer src="../arcade.js"></script></head>
+<body>
+<div class="topbar"><a href="../../projects.html#projects">&larr; Back to portfolio</a><h1>ZOO KEEPER</h1><span style="width:110px"></span></div>
+<div class="layout">
+  <div class="map">
+    <canvas id="c" width="960" height="576" aria-label="Zoo map"></canvas>
+    <div class="toasts" id="toasts"></div>
+    <div class="hint">Pick a tool on the right, then click the map. Left click an enclosure with the Select tool to manage its animals. Right click or Esc cancels the current tool.</div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <div class="stats">
+        <div><span>Money</span><b id="sMoney">0</b></div>
+        <div><span>Day</span><b id="sDay">1</b></div>
+        <div><span>Guests today</span><b id="sToday">0</b></div>
+        <div><span>Total guests</span><b id="sTotal">0</b></div>
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span class="stars" id="sStars"></span><small id="sRate" style="color:var(--muted)"></small></div>
+      <div class="bar"><div id="dayBar"></div></div>
+      <div style="margin-top:10px"><div class="row"><small>Ticket price</small><b id="priceLbl"></b></div><input type="range" id="price" min="5" max="40" step="1" value="15"></div>
+      <div class="row" style="margin-top:10px">
+        <div><button class="btn" id="spPause" type="button">Pause</button> <button class="btn on" id="sp1" type="button">1x</button> <button class="btn" id="sp2" type="button">2x</button> <button class="btn" id="sp3" type="button">3x</button></div>
+      </div>
+    </div>
+    <div class="card"><h3>Build</h3><div class="grid2" id="tools"></div></div>
+    <div class="card" id="encCard"><h3>Enclosure</h3><div id="encBody"></div></div>
+    <div class="card"><h3>Goals</h3><div id="goals"></div></div>
+    <div class="card"><div class="row"><small>Staff: zookeepers feed animals automatically</small></div><div class="row"><span id="keepLbl"></span><span><button class="btn" id="hire" type="button">Hire</button> <button class="btn" id="fire" type="button">Dismiss</button></span></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="newBtn" type="button">New zoo</button><small id="saveLbl"></small></div></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const TS = 48, GW = 20, GH = 12, W = GW * TS, H = GH * TS, DAY = 45, TAU = Math.PI * 2;
+  const ENT = { x: 0, y: 6 };
+  const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+
+  // dpi for crisp rendering
+  (function () { const d = Math.min(window.devicePixelRatio || 1, 2); canvas.width = W * d; canvas.height = H * d; canvas.__d = d; })();
+
+  const BIOMES = {
+    savanna: { name: 'Savanna', floor: '#d9c58b', floor2: '#c9b377', fence: '#7a5632' },
+    forest: { name: 'Forest', floor: '#5f9a4f', floor2: '#4f8641', fence: '#6b4a2b' },
+    arctic: { name: 'Arctic', floor: '#e9f2f8', floor2: '#cfe2ee', fence: '#8d9bb0' },
+    jungle: { name: 'Jungle', floor: '#3f7a3c', floor2: '#336a33', fence: '#5a4129' }
+  };
+  const SPECIES = {
+    lion:     { name: 'Lion',        biome: 'savanna', cost: 600,  appeal: 3.0, size: 1.0 },
+    zebra:    { name: 'Zebra',       biome: 'savanna', cost: 350,  appeal: 2.0, size: 1.0 },
+    giraffe:  { name: 'Giraffe',     biome: 'savanna', cost: 750,  appeal: 3.2, size: 1.0 },
+    elephant: { name: 'Elephant',    biome: 'savanna', cost: 1200, appeal: 4.0, size: 1.0 },
+    deer:     { name: 'Deer',        biome: 'forest',  cost: 300,  appeal: 1.6, size: 1.0 },
+    bear:     { name: 'Brown bear',  biome: 'forest',  cost: 800,  appeal: 3.0, size: 1.0 },
+    penguin:  { name: 'Penguin',     biome: 'arctic',  cost: 400,  appeal: 2.2, size: 1.0 },
+    polar:    { name: 'Polar bear',  biome: 'arctic',  cost: 1000, appeal: 3.6, size: 1.0 },
+    tiger:    { name: 'Tiger',       biome: 'jungle',  cost: 900,  appeal: 3.8, size: 1.0 },
+    monkey:   { name: 'Monkey',      biome: 'jungle',  cost: 350,  appeal: 1.8, size: 1.0 }
+  };
+  const COST = { path: 15, enclosure: 350, stand: 300, tree: 40, keeper: 150 };
+  const FEED = 10;
+
+  // ================= state =================
+  let Z, tool = { type: 'select' }, selEnc = null, hover = null, speed = 1, paused = false, guests = [], nextId = 1, t = 0, toastsOn = true;
+  function newZoo() {
+    Z = { money: 4500, day: 1, time: 0, rating: 0.6, price: 15, today: 0, total: 0, keepers: 0, occ: [], encs: [], stands: [], trees: [], decorGoal: 0, died: 0 };
+    for (let y = 0; y < GH; y++) { Z.occ.push(new Array(GW).fill(0)); }
+    for (let x = 0; x <= 5; x++) Z.occ[ENT.y][x] = 1;
+    guests = []; selEnc = null; nextId = 1;
+  }
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  function save() { store.set('rahaf-zoo-save', JSON.stringify(Z)); $('saveLbl').textContent = 'Saved day ' + Z.day; }
+  function load() { try { const s = store.get('rahaf-zoo-save'); if (!s) return false; const z = JSON.parse(s); if (!z || !z.occ) return false; Z = z; guests = []; nextId = 1 + Math.max(0, ...Z.encs.map(e => e.id)); return true; } catch (e) { return false; } }
+
+  function toast(msg, kind) {
+    const d = document.createElement('div'); d.className = 'toast ' + (kind || ''); d.textContent = msg; $('toasts').appendChild(d);
+    while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); setTimeout(() => d.remove(), 4000);
+  }
+
+  // ================= map helpers =================
+  const inMap = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH;
+  const free = (x, y) => inMap(x, y) && Z.occ[y][x] === 0;
+  const encAt = (x, y) => Z.encs.find(e => x >= e.x && x < e.x + 3 && y >= e.y && y < e.y + 3);
+  const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  function bfs(sx, sy) {
+    const dist = Array.from({ length: GH }, () => new Array(GW).fill(-1)), prev = {};
+    if (Z.occ[sy][sx] !== 1) return { dist, prev };
+    const q = [[sx, sy]]; dist[sy][sx] = 0;
+    for (let i = 0; i < q.length; i++) {
+      const [x, y] = q[i];
+      for (const [dx, dy] of N4) { const nx = x + dx, ny = y + dy; if (inMap(nx, ny) && Z.occ[ny][nx] === 1 && dist[ny][nx] < 0) { dist[ny][nx] = dist[y][x] + 1; prev[nx + ',' + ny] = [x, y]; q.push([nx, ny]); } }
+    }
+    return { dist, prev };
+  }
+  function viewTiles(e, dist) {
+    const out = [];
+    for (let y = e.y - 1; y <= e.y + 3; y++) for (let x = e.x - 1; x <= e.x + 3; x++) {
+      const edge = (x < e.x || x > e.x + 2) !== (y < e.y || y > e.y + 2);   // 4-neighbour ring only
+      if (edge && inMap(x, y) && Z.occ[y][x] === 1 && dist[y][x] >= 0) out.push([x, y]);
+    }
+    return out;
+  }
+
+  // ================= animals =================
+  function newAnimal(sp, e) {
+    const b = bounds(e);
+    return { sp, hunger: 0.15, health: 1, x: rnd(b.x0, b.x1), y: rnd(b.y0, b.y1), dir: Math.random() < .5 ? 1 : -1, tx: 0, ty: 0, wait: rnd(0, 3), moving: false, ph: rnd(0, 6), sick: false };
+  }
+  function bounds(e) { return { x0: e.x * TS + 12, x1: (e.x + 3) * TS - 12, y0: e.y * TS + 22, y1: (e.y + 3) * TS - 8 }; }
+  function happiness(a, e) {
+    let h = 1 - a.hunger * 0.7;
+    if (SPECIES[a.sp].biome !== e.biome) h -= 0.45;
+    h -= Math.max(0, e.animals.length - 2) * 0.12;
+    h += Math.min(0.15, (e.trees || []).length * 0.05);
+    return clamp(h, 0, 1);
+  }
+  function feedEnc(e, auto) {
+    const need = e.animals.filter(a => a.hunger > 0.2); if (!need.length) return 0;
+    const cost = need.length * FEED; if (Z.money < cost) { if (!auto) toast('Not enough money to feed', 'bad'); return 0; }
+    Z.money -= cost; need.forEach(a => { a.hunger = 0; a.sick = false; }); return cost;
+  }
+  function updateAnimals(dt) {
+    for (const e of Z.encs) {
+      const b = bounds(e);
+      for (const a of e.animals) {
+        a.hunger = Math.min(1, a.hunger + dt / 110);
+        if (a.hunger >= 0.97) { a.sick = true; a.health -= dt / 28; } else if (a.health < 1) a.health = Math.min(1, a.health + dt / 60);
+        const slow = a.sp === 'penguin' ? 0.55 : a.sp === 'elephant' ? 0.7 : 1;
+        if (a.moving) {
+          const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = 22 * slow * dt;
+          if (d < sp) { a.moving = false; a.wait = rnd(1.5, 6); } else { a.x += dx / d * sp; a.y += dy / d * sp; if (Math.abs(dx) > 1) a.dir = dx > 0 ? 1 : -1; }
+        } else { a.wait -= dt; if (a.wait <= 0) { a.tx = rnd(b.x0, b.x1); a.ty = rnd(b.y0, b.y1); a.moving = true; } }
+      }
+      const dead = e.animals.filter(a => a.health <= 0);
+      if (dead.length) { e.animals = e.animals.filter(a => a.health > 0); Z.died += dead.length; Z.rating = Math.max(0, Z.rating - 0.12 * dead.length); toast(dead.length + ' animal(s) died from hunger', 'bad'); renderEnc(); }
+    }
+    // keepers feed hungry enclosures (each keeper handles 3 enclosures, checked in rotation)
+    if (Z.keepers > 0) {
+      Z.feedTick = (Z.feedTick || 0) + dt;
+      if (Z.feedTick > 1.5) { Z.feedTick = 0; let n = 0; for (const e of Z.encs) { if (n >= Z.keepers * 3) break; if (e.animals.some(a => a.hunger > 0.55)) { feedEnc(e, true); n++; } } }
+    }
+  }
+
+  // ================= guests =================
+  function spawnGuest() {
+    const col = ['#d9534f', '#3b82c4', '#4caf7a', '#e0a030', '#8a63c9', '#2f9aa8', '#c86aa0'][Math.floor(Math.random() * 7)];
+    guests.push({ x: ENT.x * TS + TS / 2, y: ENT.y * TS + TS / 2 + rnd(-8, 8), tile: [ENT.x, ENT.y], state: 'plan', plan: [], route: [], wait: 0, sat: [], col, skin: ['#f1c9a5', '#d9a47c', '#a9714b', '#7a4b30'][Math.floor(Math.random() * 4)], ph: rnd(0, 6), face: 1 });
+    Z.money += Z.price; Z.today++; Z.total++;
+  }
+  function planGuest(g) {
+    const { dist, prev } = bfs(g.tile[0], g.tile[1]);
+    const cand = Z.encs.filter(e => e.animals.length && viewTiles(e, dist).length);
+    g.plan = [];
+    const picks = cand.slice().sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
+    picks.forEach(e => g.plan.push({ kind: 'view', e }));
+    if (Z.stands.length && Math.random() < 0.6) { const s = Z.stands[Math.floor(Math.random() * Z.stands.length)]; if (N4.some(([dx, dy]) => inMap(s.x + dx, s.y + dy) && dist[s.y + dy][s.x + dx] >= 0)) g.plan.splice(Math.floor(Math.random() * (g.plan.length + 1)), 0, { kind: 'stand', s }); }
+    g.plan.push({ kind: 'exit' }); g.state = 'next';
+  }
+  function routeTo(g, tiles) {
+    const { dist, prev } = bfs(g.tile[0], g.tile[1]);
+    let best = null; tiles.forEach(([x, y]) => { if (dist[y][x] >= 0 && (!best || dist[y][x] < dist[best[1]][best[0]])) best = [x, y]; });
+    if (!best) return null;
+    const r = []; let cur = best; while (cur && !(cur[0] === g.tile[0] && cur[1] === g.tile[1])) { r.unshift(cur); cur = prev[cur[0] + ',' + cur[1]]; }
+    return { route: r, target: best };
+  }
+  function updateGuests(dt) {
+    for (const g of guests) {
+      if (g.state === 'gone') continue;
+      if (Z.occ[g.tile[1]][g.tile[0]] !== 1) { g.state = 'gone'; continue; }
+      if (g.state === 'plan') { planGuest(g); continue; }
+      if (g.state === 'next') {
+        const step = g.plan.shift(); g.cur = step;
+        if (!step) { g.state = 'gone'; continue; }
+        let tiles;
+        if (step.kind === 'exit') tiles = [[ENT.x, ENT.y]];
+        else if (step.kind === 'stand') tiles = N4.map(([dx, dy]) => [step.s.x + dx, step.s.y + dy]).filter(([x, y]) => inMap(x, y) && Z.occ[y][x] === 1);
+        else { const { dist } = bfs(g.tile[0], g.tile[1]); tiles = viewTiles(step.e, dist); }
+        if (!tiles.length) { g.state = 'next'; continue; }
+        const r = routeTo(g, tiles); if (!r) { g.state = step.kind === 'exit' ? 'gone' : 'next'; continue; }
+        g.route = r.route; g.state = 'walk'; continue;
+      }
+      if (g.state === 'walk') {
+        if (!g.route.length) { g.state = 'act'; g.wait = g.cur.kind === 'view' ? rnd(3, 6) : g.cur.kind === 'stand' ? 2 : 0; if (g.cur.kind === 'stand') { Z.money += 8; g.sat.push(0.85); } continue; }
+        const [tx, ty] = g.route[0], px = tx * TS + TS / 2 + (g.ph % 1 - 0.5) * 14, py = ty * TS + TS / 2 + (g.ph % 1 - 0.5) * 14;
+        const dx = px - g.x, dy = py - g.y, d = Math.hypot(dx, dy), sp = 34 * dt;
+        if (d <= sp) { g.x = px; g.y = py; g.tile = [tx, ty]; g.route.shift(); } else { g.x += dx / d * sp; g.y += dy / d * sp; if (Math.abs(dx) > 0.5) g.face = dx > 0 ? 1 : -1; }
+        continue;
+      }
+      if (g.state === 'act') {
+        if (g.cur.kind === 'view') {
+          const e = g.cur.e; g.face = (e.x * TS + 72 > g.x) ? 1 : -1;
+          g.wait -= dt;
+          if (g.wait <= 0) { const hs = e.animals.map(a => happiness(a, e)); g.sat.push(hs.length ? hs.reduce((a, b) => a + b, 0) / hs.length : 0.2); g.state = 'next'; }
+        } else if (g.cur.kind === 'stand') { g.wait -= dt; if (g.wait <= 0) g.state = 'next'; }
+        else { // exit: leave and rate the zoo
+          const avg = g.sat.length ? g.sat.reduce((a, b) => a + b, 0) / g.sat.length : 0.4;
+          const pm = clamp(1.25 - Z.price / 40, 0.5, 1.1);
+          Z.rating = Z.rating * 0.92 + 0.08 * clamp(avg * pm, 0, 1); g.state = 'gone';
+        }
+      }
+    }
+    guests = guests.filter(g => g.state !== 'gone');
+  }
+  function attraction() { let a = 0; Z.encs.forEach(e => e.animals.forEach(an => { a += SPECIES[an.sp].appeal * happiness(an, e); })); return a + Z.stands.length * 0.3 + Z.trees.length * 0.05; }
+
+  // ================= simulation =================
+  let spawnAcc = 0;
+  function sim(dt) {
+    Z.time += dt;
+    updateAnimals(dt); updateGuests(dt);
+    const pm = clamp(1.5 - Z.price / 25, 0.12, 1.4), rate = Math.min(1.2, attraction() * 0.045 * pm * (0.6 + Z.rating * 0.8));
+    spawnAcc += rate * dt;
+    while (spawnAcc >= 1) { spawnAcc -= 1; if (guests.length < 90 && Z.encs.some(e => e.animals.length)) spawnGuest(); }
+    if (Z.time >= DAY) {
+      Z.time = 0; Z.day++;
+      const animals = Z.encs.reduce((n, e) => n + e.animals.length, 0), wages = Z.keepers * COST.keeper;
+      Z.money -= wages; save();
+      toast('Day ' + (Z.day - 1) + ' finished. Guests: ' + Z.today + (wages ? '. Wages ' + money(wages) : ''), 'good');
+      Z.today = 0;
+      if (Z.money < 0) toast('You are in debt. Sell animals or raise ticket prices.', 'bad');
+    }
+  }
+
+  // ================= building =================
+  function canEnclosure(x, y) { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (!free(x + i, y + j)) return false; return true; }
+  function place(type, x, y, biome) {
+    if (type === 'path') { if (!free(x, y) || Z.money < COST.path) return fail(); Z.occ[y][x] = 1; Z.money -= COST.path; return true; }
+    if (type === 'enclosure') {
+      if (!canEnclosure(x, y)) return fail('Not enough free space'); if (Z.money < COST.enclosure) return fail();
+      const e = { id: nextId++, x, y, biome, animals: [], trees: [] };
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) Z.occ[y + j][x + i] = 2;
+      Z.encs.push(e); Z.money -= COST.enclosure; selEnc = e.id; tool = { type: 'select' }; renderTools(); renderEnc(); return true;
+    }
+    if (type === 'stand') {
+      if (!free(x, y) || !N4.some(([dx, dy]) => inMap(x + dx, y + dy) && Z.occ[y + dy][x + dx] === 1)) return fail('Food stands must touch a path');
+      if (Z.money < COST.stand) return fail(); Z.occ[y][x] = 3; Z.stands.push({ x, y }); Z.money -= COST.stand; return true;
+    }
+    if (type === 'tree') {
+      const e = inMap(x, y) && Z.occ[y][x] === 2 ? encAt(x, y) : null;
+      if (e) { if (e.trees.some(t => t.x === x && t.y === y)) return fail(); if (e.trees.length >= 4) return fail('That enclosure has enough trees'); if (Z.money < COST.tree) return fail(); e.trees.push({ x, y }); Z.money -= COST.tree; return true; }
+      if (!free(x, y) || Z.money < COST.tree) return fail(); Z.occ[y][x] = 4; Z.trees.push({ x, y }); Z.money -= COST.tree; return true;
+    }
+    if (type === 'bulldoze') {
+      if (!inMap(x, y)) return false; const o = Z.occ[y][x];
+      if (o === 1) { if (x === ENT.x && y === ENT.y) return fail('The entrance stays'); Z.occ[y][x] = 0; Z.money += 7; return true; }
+      if (o === 3) { Z.occ[y][x] = 0; Z.stands = Z.stands.filter(s => !(s.x === x && s.y === y)); Z.money += 150; return true; }
+      if (o === 4) { Z.occ[y][x] = 0; Z.trees = Z.trees.filter(s => !(s.x === x && s.y === y)); Z.money += 20; return true; }
+      if (o === 2) { const e = encAt(x, y); const tr = e.trees.findIndex(t => t.x === x && t.y === y); if (tr >= 0) { e.trees.splice(tr, 1); Z.money += 20; return true; }
+        if (e.animals.length) return fail('Sell the animals first'); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) Z.occ[e.y + j][e.x + i] = 0; Z.encs = Z.encs.filter(q => q !== e); Z.money += 175; if (selEnc === e.id) selEnc = null; renderEnc(); return true; }
+    }
+    return false;
+  }
+  function fail(msg) { toast(msg || 'Not enough money or invalid spot', 'bad'); return false; }
+  function buyAnimal(sp) {
+    const e = Z.encs.find(q => q.id === selEnc); if (!e) return;
+    if (e.animals.length >= 4) return toast('Enclosure is full (4 animals)', 'bad');
+    if (Z.money < SPECIES[sp].cost) return toast('Not enough money', 'bad');
+    Z.money -= SPECIES[sp].cost; e.animals.push(newAnimal(sp, e)); renderEnc();
+  }
+  function sellAnimal(i) { const e = Z.encs.find(q => q.id === selEnc); if (!e) return; const a = e.animals[i]; Z.money += Math.round(SPECIES[a.sp].cost * 0.5); e.animals.splice(i, 1); renderEnc(); }
+
+  // ================= UI =================
+  const TOOLS = [
+    { id: 'select', label: 'Select', sub: 'Manage enclosures', t: { type: 'select' } },
+    { id: 'path', label: 'Path', sub: money(COST.path) + ' per tile', t: { type: 'path' } },
+    { id: 'enc-savanna', label: 'Savanna', sub: money(COST.enclosure) + ' (3x3)', t: { type: 'enclosure', biome: 'savanna' }, sw: '#d9c58b' },
+    { id: 'enc-forest', label: 'Forest', sub: money(COST.enclosure) + ' (3x3)', t: { type: 'enclosure', biome: 'forest' }, sw: '#5f9a4f' },
+    { id: 'enc-arctic', label: 'Arctic', sub: money(COST.enclosure) + ' (3x3)', t: { type: 'enclosure', biome: 'arctic' }, sw: '#cfe2ee' },
+    { id: 'enc-jungle', label: 'Jungle', sub: money(COST.enclosure) + ' (3x3)', t: { type: 'enclosure', biome: 'jungle' }, sw: '#3f7a3c' },
+    { id: 'stand', label: 'Food stand', sub: money(COST.stand), t: { type: 'stand' } },
+    { id: 'tree', label: 'Tree', sub: money(COST.tree), t: { type: 'tree' } },
+    { id: 'bulldoze', label: 'Remove', sub: 'Refund part of cost', t: { type: 'bulldoze' } }
+  ];
+  function toolId() { return tool.type === 'enclosure' ? 'enc-' + tool.biome : tool.type; }
+  function renderTools() {
+    $('tools').innerHTML = TOOLS.map(o => '<button class="tool' + (o.id === toolId() ? ' on' : '') + '" data-id="' + o.id + '" type="button"><b>' + (o.sw ? '<i class="sw" style="background:' + o.sw + '"></i>' : '') + o.label + '</b><span>' + o.sub + '</span></button>').join('');
+    $('tools').querySelectorAll('button').forEach(b => b.onclick = () => { tool = Object.assign({}, TOOLS.find(o => o.id === b.dataset.id).t); renderTools(); });
+  }
+  function renderEnc() {
+    const e = Z.encs.find(q => q.id === selEnc), box = $('encBody');
+    if (!e) { box.innerHTML = '<small style="color:var(--muted)">Build an enclosure or select one on the map. Connect it to the entrance with paths so guests can see the animals.</small>'; return; }
+    const { dist } = bfs(ENT.x, ENT.y), reach = viewTiles(e, dist).length > 0;
+    let h = '<div class="row"><b>' + BIOMES[e.biome].name + ' enclosure</b><small>' + e.animals.length + ' / 4 animals</small></div>';
+    if (!reach) h += '<div class="warn">No path reaches this enclosure. Guests cannot see it yet.</div>';
+    h += e.animals.map((a, i) => { const S = SPECIES[a.sp], hp = happiness(a, e), mis = S.biome !== e.biome;
+      return '<div class="row"><span>' + S.name + (mis ? ' <small style="color:var(--bad)">wrong habitat</small>' : '') + (a.sick ? ' <small style="color:var(--bad)">starving</small>' : '') + '<br><small>Hunger</small> <span class="mini"><i style="width:' + Math.round(a.hunger * 100) + '%;background:' + (a.hunger > 0.7 ? '#ff6b6b' : '#f2c14e') + '"></i></span> <small>Mood</small> <span class="mini"><i style="width:' + Math.round(hp * 100) + '%;background:#3ecf8e"></i></span></span><button class="btn" data-sell="' + i + '" type="button">Sell ' + money(S.cost * 0.5) + '</button></div>'; }).join('');
+    h += '<div class="row"><button class="btn" id="feedBtn" type="button">Feed all (' + money(FEED) + ' each)</button></div>';
+    h += '<h3 style="margin-top:12px">Buy animal</h3>' + Object.keys(SPECIES).filter(k => SPECIES[k].biome === e.biome).concat(Object.keys(SPECIES).filter(k => SPECIES[k].biome !== e.biome)).map(k => '<div class="row"><span>' + SPECIES[k].name + '<br><small>' + BIOMES[SPECIES[k].biome].name + '</small></span><button class="btn" data-buy="' + k + '" type="button">' + money(SPECIES[k].cost) + '</button></div>').join('');
+    box.innerHTML = h;
+    box.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => sellAnimal(+b.dataset.sell));
+    box.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buyAnimal(b.dataset.buy));
+    const fb = $('feedBtn'); if (fb) fb.onclick = () => { feedEnc(e, false); renderEnc(); };
+  }
+  function renderGoals() {
+    const species = new Set(); Z.encs.forEach(e => e.animals.forEach(a => species.add(a.sp)));
+    const biomes = new Set(Z.encs.filter(e => e.animals.length).map(e => e.biome));
+    const goals = [['Welcome 100 guests', Z.total, 100], ['Welcome 1,000 guests', Z.total, 1000], ['Keep 5 different species', species.size, 5], ['Run animals in all 4 habitats', biomes.size, 4], ['Reach a 4 star rating', Math.round(Z.rating * 5 * 10) / 10, 4], ['Hold ' + money(20000), Math.max(0, Math.round(Z.money)), 20000]];
+    $('goals').innerHTML = goals.map(g => { const done = g[1] >= g[2]; return '<div class="goal' + (done ? ' done' : '') + '"><span>' + g[0] + '</span><span>' + (done ? 'Done' : (g[1] > 999 ? Math.round(g[1]) : g[1]) + ' / ' + g[2]) + '</span></div>'; }).join('');
+  }
+  let lastUi = 0;
+  function renderStats() {
+    $('sMoney').textContent = money(Z.money); $('sMoney').style.color = Z.money < 0 ? 'var(--bad)' : '';
+    $('sDay').textContent = Z.day; $('sToday').textContent = Z.today; $('sTotal').textContent = Z.total;
+    const st = Math.round(Z.rating * 5 * 2) / 2; const STAR = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.8 5.6 21.5l1.7-7.2L2 9.6 9 9z" fill="CLR"/></svg>'; let s = ''; for (let i = 1; i <= 5; i++) s += STAR.replace('CLR', i <= st || i - 0.5 === st ? '#f2c14e' : '#39425f');
+    $('sStars').innerHTML = s; $('sRate').textContent = (Z.rating * 5).toFixed(1) + ' / 5 guest rating';
+    $('dayBar').style.width = (Z.time / DAY * 100) + '%'; $('priceLbl').textContent = money(Z.price);
+    $('keepLbl').textContent = 'Zookeepers: ' + Z.keepers + ' (' + money(COST.keeper) + ' per day)';
+  }
+  $('price').addEventListener('input', e => { Z.price = +e.target.value; });
+  function setSpeed(s) { speed = s; paused = s === 0; [['spPause', 0], ['sp1', 1], ['sp2', 2], ['sp3', 3]].forEach(([id, v]) => $(id).classList.toggle('on', v === s)); $('spPause').textContent = s === 0 ? 'Paused' : 'Pause'; }
+  $('spPause').onclick = () => setSpeed(paused ? 1 : 0); $('sp1').onclick = () => setSpeed(1); $('sp2').onclick = () => setSpeed(2); $('sp3').onclick = () => setSpeed(3);
+  $('hire').onclick = () => { if (Z.keepers < 4) { Z.keepers++; } else toast('Maximum 4 zookeepers', 'bad'); };
+  $('fire').onclick = () => { if (Z.keepers > 0) Z.keepers--; };
+  $('newBtn').onclick = () => { if (confirm('Start a new zoo? Your saved zoo will be erased.')) { store.del('rahaf-zoo-save'); newZoo(); $('price').value = Z.price; renderTools(); renderEnc(); $('saveLbl').textContent = ''; } };
+
+  // ================= input =================
+  function tileFromEvent(e) { const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; return { x: Math.floor(x / TS), y: Math.floor(y / TS), px: x, py: y }; }
+  canvas.addEventListener('mousemove', e => { hover = tileFromEvent(e); if (e.buttons === 1 && tool.type === 'path') place('path', hover.x, hover.y); });
+  canvas.addEventListener('mouseleave', () => { hover = null; });
+  canvas.addEventListener('mousedown', e => {
+    if (e.button !== 0) return; const h = tileFromEvent(e); if (!inMap(h.x, h.y)) return;
+    if (tool.type === 'select') { const en = encAt(h.x, h.y); selEnc = en ? en.id : null; renderEnc(); }
+    else if (tool.type === 'enclosure') place('enclosure', h.x - 1, h.y - 1, tool.biome);
+    else { place(tool.type, h.x, h.y); if (selEnc) renderEnc(); }
+  });
+  canvas.addEventListener('contextmenu', e => { e.preventDefault(); tool = { type: 'select' }; renderTools(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') { tool = { type: 'select' }; renderTools(); } else if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); setSpeed(paused ? 1 : 0); } });
+
+  // ================= drawing =================
+  function leg(x, y, w, h, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y, w, h, w / 2) : ctx.rect(x - w / 2, y, w, h); ctx.fill(); }
+  function ell(x, y, rx, ry, col, rot) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, TAU); ctx.fill(); }
+  function limb(x1, y1, x2, y2, w, col) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  function shade(g, c1, c2, y0, y1) { const gr = ctx.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, c1); gr.addColorStop(1, c2); return gr; }
+  function eye(x, y, r) { ell(x, y, r, r, '#15110d'); ell(x - r * 0.3, y - r * 0.3, r * 0.35, r * 0.35, '#fff'); }
+
+  const DRAW = {
+    lion(sw) { const c = '#c9984f', d = '#9a6b33';
+      leg(-12 + sw, -12, 5, 12, d); leg(10 - sw, -12, 5, 12, d);
+      limb(-18, -20, -26, -10, 3, d); ell(-27, -9, 3.2, 4.5, '#6b4423');
+      ell(0, -20, 19, 9.5, shade(0, '#d9a85f', '#b0803f', -30, -10));
+      leg(-8 - sw, -12, 5.5, 12, c); leg(14 + sw, -12, 5.5, 12, c);
+      ell(18, -27, 11.5, 11.5, '#7a4a22'); ell(18, -27, 8.5, 8.5, '#d9a85f'); ell(24, -25, 5, 3.8, '#ecc88f'); ell(27, -26, 1.6, 1.3, '#2b1a10'); eye(21, -29, 1.5); },
+    zebra(sw) { const c = '#f4f2ec';
+      leg(-12 + sw, -17, 3.6, 17, '#cfcdc6'); leg(11 - sw, -17, 3.6, 17, '#cfcdc6');
+      limb(-19, -24, -25, -12, 2, '#222');
+      ctx.save(); ctx.beginPath(); ctx.ellipse(0, -24, 19, 9, 0, 0, TAU); ctx.fillStyle = shade(0, '#fff', '#d8d6cf', -33, -15); ctx.fill(); ctx.clip();
+      ctx.fillStyle = '#1b1b1d'; for (let i = -16; i < 18; i += 6) { ctx.beginPath(); ctx.moveTo(i, -34); ctx.lineTo(i + 3, -34); ctx.lineTo(i + 6, -14); ctx.lineTo(i + 2, -14); ctx.fill(); } ctx.restore();
+      leg(-8 - sw, -17, 4, 17, c); leg(15 + sw, -17, 4, 17, c); ctx.fillStyle = '#222'; [[-8 - sw], [15 + sw], [-12 + sw], [11 - sw]].forEach(a => ctx.fillRect(a[0] - 2, -3, 4, 3));
+      limb(13, -28, 21, -39, 8, c); ell(24, -40, 6.5, 4.4, c, 0.5); ell(28, -38, 3.2, 3, '#bdb8ad'); eye(23, -42, 1.3); ell(19, -45, 2, 3.5, '#222', 0.4);
+      limb(11, -31, 18, -42, 2.2, '#222'); },
+    giraffe(sw) { const c = '#e3b04b';
+      leg(-11 + sw, -26, 3.4, 26, '#c8923a'); leg(10 - sw, -26, 3.4, 26, '#c8923a');
+      limb(-17, -32, -22, -18, 2, '#6b4423');
+      ell(0, -34, 17, 9, shade(0, '#efbf5c', '#c9923a', -43, -25));
+      leg(-7 - sw, -26, 3.8, 26, c); leg(14 + sw, -26, 3.8, 26, c);
+      limb(11, -38, 20, -64, 7, c); ctx.fillStyle = '#9a5e22'; [[-6, -36], [4, -38], [-12, -32], [14, -50], [17, -57], [9, -32]].forEach(p => ell(p[0], p[1], 3.2, 2.6, '#9a5e22'));
+      ell(23, -66, 6.5, 4.2, c, 0.35); ell(28, -64, 3.2, 3, '#e8c98a'); eye(23, -68, 1.3); limb(19, -70, 18, -76, 1.5, '#7a5a2a'); ell(18, -77, 1.8, 1.8, '#4a3118'); limb(22, -70, 23, -76, 1.5, '#7a5a2a'); ell(23, -77, 1.8, 1.8, '#4a3118'); },
+    elephant(sw) { const c = '#8d939d';
+      leg(-14 + sw, -15, 8, 15, '#6f747d'); leg(12 - sw, -15, 8, 15, '#6f747d');
+      limb(-24, -30, -29, -16, 2.4, '#6f747d');
+      ell(0, -28, 25, 15, shade(0, '#a4a9b3', '#767b85', -44, -13));
+      leg(-6 - sw, -15, 8.5, 15, c); leg(18 + sw, -15, 8.5, 15, c);
+      ell(24, -36, 12, 11.5, '#9aa0aa'); ell(14, -34, 10, 12, '#80858f'); ell(14, -34, 6.5, 8.5, '#a8a0a2');
+      ctx.strokeStyle = '#9aa0aa'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(32, -32); ctx.quadraticCurveTo(38, -18, 33, -8 + Math.sin(performance.now() / 500) * 2); ctx.stroke();
+      ctx.strokeStyle = '#f2ecdc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(29, -29); ctx.quadraticCurveTo(36, -24, 38, -29); ctx.stroke(); eye(27, -39, 1.5); },
+    deer(sw) { const c = '#b57a45';
+      leg(-10 + sw, -15, 3, 15, '#8d5b30'); leg(10 - sw, -15, 3, 15, '#8d5b30');
+      ell(-17, -24, 3, 2.6, '#f4ede2');
+      ell(0, -22, 17, 8, shade(0, '#c58a52', '#9a6538', -30, -14)); ctx.fillStyle = 'rgba(255,255,255,.7)'; [[-8, -24], [-2, -20], [6, -25], [10, -20], [0, -26]].forEach(p => ell(p[0], p[1], 1.4, 1.4, 'rgba(255,255,255,.75)'));
+      leg(-6 - sw, -15, 3.2, 15, c); leg(13 + sw, -15, 3.2, 15, c);
+      limb(11, -27, 18, -37, 5.5, c); ell(21, -38, 5.5, 4, c, 0.4); ell(25, -37, 2.6, 2.2, '#2b1a10'); eye(21, -40, 1.2);
+      ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(18, -43); ctx.lineTo(16, -53); ctx.moveTo(16, -49); ctx.lineTo(12, -51); ctx.moveTo(16, -53); ctx.lineTo(19, -57); ctx.moveTo(21, -43); ctx.lineTo(23, -53); ctx.moveTo(23, -49); ctx.lineTo(27, -51); ctx.stroke(); },
+    bear(sw, p) { const c = p ? '#f3efe6' : '#7a4f2e', d = p ? '#d6d0c2' : '#5a3920', hd = p ? '#f7f4ec' : '#8a5a35';
+      leg(-12 + sw, -12, 7, 12, d); leg(11 - sw, -12, 7, 12, d);
+      ell(0, -20, 20, 12, shade(0, p ? '#fff' : '#8d5d37', p ? '#d9d3c4' : '#5f3c22', -32, -8));
+      leg(-6 - sw, -12, 7.5, 12, c); leg(16 + sw, -12, 7.5, 12, c);
+      ell(19, -28, 9.5, 8.5, hd); ell(13, -35, 3.4, 3.4, hd); ell(23, -35, 3.4, 3.4, hd); ell(25, -26, 5.3, 4, p ? '#ece5d6' : '#a8794d'); ell(28, -27, 1.8, 1.5, '#15110d'); eye(21, -30, 1.4); },
+    polar(sw) { DRAW.bear(sw, true); },
+    tiger(sw) { const c = '#e08a2e';
+      leg(-12 + sw, -12, 4.8, 12, '#b86a1a'); leg(10 - sw, -12, 4.8, 12, '#b86a1a');
+      limb(-17, -20, -27, -14, 3.2, c); limb(-27, -14, -30, -8, 3.2, '#222');
+      ctx.save(); ctx.beginPath(); ctx.ellipse(0, -20, 19, 9.5, 0, 0, TAU); ctx.fillStyle = shade(0, '#f0a047', '#c97522', -30, -10); ctx.fill(); ctx.clip();
+      ctx.fillStyle = '#2a1608'; for (let i = -15; i < 18; i += 5.5) { ctx.beginPath(); ctx.moveTo(i, -30); ctx.lineTo(i + 2, -30); ctx.lineTo(i + 4, -17); ctx.lineTo(i + 1, -13); ctx.fill(); } ctx.restore();
+      leg(-8 - sw, -12, 5.2, 12, c); leg(14 + sw, -12, 5.2, 12, c); ell(18, -26, 9.5, 8.5, c); ell(12, -33, 3, 3.2, c); ell(22, -33, 3, 3.2, c); ell(24, -24, 5, 3.6, '#f6e3c8'); ell(27, -25, 1.6, 1.3, '#2a1608'); eye(21, -28, 1.4);
+      ctx.strokeStyle = '#2a1608'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(14, -31); ctx.lineTo(17, -27); ctx.moveTo(20, -32); ctx.lineTo(19, -28); ctx.stroke(); },
+    penguin(sw) { const wob = Math.sin(performance.now() / 160 + sw) * (sw ? 2 : 0.6);
+      ctx.save(); ctx.rotate(wob * 0.03);
+      ell(-4 + sw * 0.4, -1.5, 5, 2.2, '#f08a1c'); ell(5 - sw * 0.4, -1.5, 5, 2.2, '#f08a1c');
+      ell(0, -17, 12, 17, shade(0, '#2a2f3a', '#0f1218', -34, 0)); ell(2, -14, 8, 13, '#f6f6f2');
+      ell(-11, -17, 3.2, 10, '#14171d', 0.25); ell(11, -17, 3.2, 10, '#14171d', -0.25);
+      ell(1, -32, 8.2, 8, '#181b22'); ell(6, -30, 5, 5.5, '#f6f6f2'); ctx.fillStyle = '#f2a31c'; ctx.beginPath(); ctx.moveTo(8, -32); ctx.lineTo(16, -30); ctx.lineTo(8, -28); ctx.fill(); eye(5, -33, 1.3); ctx.restore(); },
+    monkey(sw) { const c = '#6b4a2f', f = '#e5c29c';
+      const hop = Math.abs(Math.sin(performance.now() / 150 + sw)) * (sw ? 3 : 0);
+      ctx.save(); ctx.translate(0, -hop);
+      ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-6, -12); ctx.bezierCurveTo(-24, -10, -26, -30, -14, -28); ctx.stroke();
+      leg(-5, -8, 5, 8, '#573a22'); leg(5, -8, 5, 8, '#573a22');
+      ell(0, -16, 9, 11, shade(0, '#7a563a', '#573a22', -28, -4)); ell(0, -13, 5.5, 7, f);
+      limb(-6, -22, -12, -12, 3.2, c); limb(6, -22, 13, -13, 3.2, c);
+      ell(0, -31, 8.2, 7.6, c); ell(-8, -31, 3.4, 3.4, f); ell(8, -31, 3.4, 3.4, f); ell(1.5, -29, 5.6, 4.8, f); eye(-1, -32, 1.3); eye(4.5, -32, 1.3); ell(1.5, -27.5, 1.4, 0.9, '#7a4a30');
+      ctx.restore(); }
+  };
+  function drawAnimal(a, e) {
+    const S = SPECIES[a.sp], sw = a.moving ? Math.sin(performance.now() / 110 + a.ph) * 3 : 0;
+    ctx.save(); ctx.translate(a.x, a.y); ctx.scale(a.dir, 1);
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(0, 1, a.sp === 'penguin' || a.sp === 'monkey' ? 11 : 22, 4.5, 0, 0, TAU); ctx.fill();
+    const sc = a.sp === 'giraffe' ? 0.78 : a.sp === 'elephant' ? 0.85 : 0.95; ctx.scale(sc, sc);
+    DRAW[a.sp](sw); ctx.restore();
+    if (happiness(a, e) < 0.4) { ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.arc(a.x, a.y - 58, 8, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', a.x, a.y - 54); }
+  }
+  function drawTree(x, y, s) {
+    s = s || 1; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x, y, 17 * s, 6 * s, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#6b4526'; ctx.fillRect(x - 3 * s, y - 24 * s, 6 * s, 24 * s);
+    [[0, -42, 17], [-11, -32, 13], [11, -33, 13]].forEach(c => { const g = ctx.createRadialGradient(x + c[0] - 4 * s, y + c[1] * s - 5 * s, 2, x + c[0], y + c[1] * s, c[2] * s); g.addColorStop(0, '#6bb35a'); g.addColorStop(1, '#2e6b34'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + c[0] * s, y + c[1] * s, c[2] * s, 0, TAU); ctx.fill(); });
+  }
+  function drawStand(sx, sy) {
+    const x = sx * TS, y = sy * TS;
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x + 6, y + 40, 38, 5);
+    ctx.fillStyle = '#8a5a30'; ctx.fillRect(x + 7, y + 22, 34, 20); ctx.fillStyle = '#a8713d'; ctx.fillRect(x + 7, y + 22, 34, 6);
+    ctx.fillStyle = '#6b4526'; ctx.fillRect(x + 8, y + 12, 3, 12); ctx.fillRect(x + 37, y + 12, 3, 12);
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#f5f1e8' : '#d6453d'; ctx.beginPath(); ctx.moveTo(x + 4 + i * 6.7, y + 6); ctx.lineTo(x + 4 + (i + 1) * 6.7, y + 6); ctx.lineTo(x + 4 + (i + 1) * 6.7, y + 16); ctx.lineTo(x + 4 + i * 6.7, y + 16); ctx.fill(); }
+    ctx.fillStyle = '#e8d3a8'; ctx.fillRect(x + 14, y + 30, 6, 6); ctx.fillStyle = '#d6453d'; ctx.fillRect(x + 24, y + 30, 6, 6); ctx.fillStyle = '#4caf7a'; ctx.fillRect(x + 33, y + 31, 4, 5);
+  }
+  function drawGuest(g) {
+    const walk = g.state === 'walk', sw = walk ? Math.sin(performance.now() / 90 + g.ph * 3) * 2.4 : 0;
+    ctx.save(); ctx.translate(g.x, g.y); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 1, 6, 2.5, 0, 0, TAU); ctx.fill();
+    ctx.scale(g.face, 1); limb(-1.6, -8, -1.6 + sw * 0.5, 0, 2.4, '#33405c'); limb(1.6, -8, 1.6 - sw * 0.5, 0, 2.4, '#33405c');
+    limb(0, -9, 0, -17, 6, g.col); limb(-1, -15, -1 + sw * 0.4, -9.5, 1.8, g.skin); ell(0, -21.5, 3.3, 3.5, g.skin); ell(-0.6, -23, 3.4, 2.4, '#3a2a1e'); ctx.restore();
+  }
+  function drawFence(e) {
+    const x0 = e.x * TS + 3, y0 = e.y * TS + 3, w = 3 * TS - 6, h = 3 * TS - 6, col = BIOMES[e.biome].fence;
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(x0, y0, w, h); ctx.lineWidth = 1.5; ctx.strokeRect(x0 + 4, y0 + 4, w - 8, h - 8);
+    ctx.fillStyle = col; for (let i = 0; i <= 6; i++) { const p = i * w / 6; [[x0 + p, y0], [x0 + p, y0 + h]].forEach(q => ctx.fillRect(q[0] - 2.5, q[1] - 2.5, 5, 5)); const q = i * h / 6; [[x0, y0 + q], [x0 + w, y0 + q]].forEach(r => ctx.fillRect(r[0] - 2.5, r[1] - 2.5, 5, 5)); }
+  }
+  function drawEnclosureFloor(e) {
+    const B = BIOMES[e.biome], x = e.x * TS, y = e.y * TS;
+    ctx.fillStyle = B.floor; ctx.fillRect(x, y, 3 * TS, 3 * TS);
+    for (let k = 0; k < 40; k++) { const px = x + hash(e.id * 100 + k) * 3 * TS, py = y + hash(e.id * 100 + k + 50) * 3 * TS; ctx.fillStyle = B.floor2; ctx.beginPath(); ctx.ellipse(px, py, 3 + hash(k) * 5, 2 + hash(k + 3) * 3, 0, 0, TAU); ctx.fill(); }
+    if (e.biome === 'arctic') { ctx.fillStyle = '#9fd0ea'; ctx.beginPath(); ctx.ellipse(x + 108, y + 100, 26, 15, 0.2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#7fb6d6'; ctx.lineWidth = 2; ctx.stroke(); }
+    if (e.biome === 'savanna') { ctx.fillStyle = '#8a8d90'; [[x + 20, y + 118, 8], [x + 120, y + 28, 6]].forEach(r => { ctx.beginPath(); ctx.ellipse(r[0], r[1], r[2], r[2] * 0.7, 0, 0, TAU); ctx.fill(); }); }
+    if (e.biome === 'jungle') { ctx.fillStyle = '#2a5f2e'; for (let k = 0; k < 6; k++) { const px = x + hash(e.id + k * 7) * 130 + 6, py = y + hash(e.id + k * 11) * 130 + 6; ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px + 10, py - 14, px + 18, py - 2); ctx.quadraticCurveTo(px + 8, py - 4, px, py); ctx.fill(); } }
+  }
+
+  const ground = document.createElement('canvas'); ground.width = W; ground.height = H;
+  (function () { const g = ground.getContext('2d'); g.fillStyle = '#6aa84f'; g.fillRect(0, 0, W, H); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { g.fillStyle = hash(x * 31 + y * 17) > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.04)'; g.fillRect(x * TS, y * TS, TS, TS); }
+    for (let k = 0; k < 900; k++) { g.fillStyle = hash(k) > 0.5 ? 'rgba(40,100,40,.35)' : 'rgba(150,200,110,.3)'; const x = hash(k + 1) * W, y = hash(k + 2) * H; g.fillRect(x, y, 1.4, 4); } })();
+
+  function drawPathTile(x, y) {
+    const px = x * TS, py = y * TS; ctx.fillStyle = '#cdbb93'; ctx.fillRect(px, py, TS, TS);
+    ctx.fillStyle = 'rgba(0,0,0,.06)'; ctx.fillRect(px, py + TS - 3, TS, 3);
+    for (let k = 0; k < 10; k++) { ctx.fillStyle = hash(x * 13 + y * 7 + k) > 0.5 ? 'rgba(255,255,255,.28)' : 'rgba(110,90,60,.28)'; ctx.fillRect(px + hash(x + y * 3 + k) * 44, py + hash(x * 5 + y + k * 2) * 44, 3, 2); }
+    const nb = (dx, dy) => inMap(x + dx, y + dy) && Z.occ[y + dy][x + dx] === 1;
+    ctx.fillStyle = 'rgba(80,60,35,.35)';
+    if (!nb(0, -1)) ctx.fillRect(px, py, TS, 2); if (!nb(0, 1)) ctx.fillRect(px, py + TS - 2, TS, 2); if (!nb(-1, 0)) ctx.fillRect(px, py, 2, TS); if (!nb(1, 0)) ctx.fillRect(px + TS - 2, py, 2, TS);
+  }
+
+  function ghost() {
+    if (!hover || !inMap(hover.x, hover.y) || tool.type === 'select') return;
+    const ok = (() => { const { x, y } = hover; switch (tool.type) { case 'path': return free(x, y); case 'enclosure': return canEnclosure(x - 1, y - 1); case 'stand': return free(x, y) && N4.some(([dx, dy]) => inMap(x + dx, y + dy) && Z.occ[y + dy][x + dx] === 1); case 'tree': return free(x, y) || Z.occ[y][x] === 2; default: return Z.occ[y][x] !== 0; } })();
+    ctx.fillStyle = ok ? 'rgba(80,220,140,.4)' : 'rgba(255,90,90,.4)'; ctx.strokeStyle = ok ? '#3ecf8e' : '#ff6b6b'; ctx.lineWidth = 2;
+    if (tool.type === 'enclosure') { ctx.fillRect((hover.x - 1) * TS, (hover.y - 1) * TS, 3 * TS, 3 * TS); ctx.strokeRect((hover.x - 1) * TS, (hover.y - 1) * TS, 3 * TS, 3 * TS); }
+    else { ctx.fillRect(hover.x * TS, hover.y * TS, TS, TS); ctx.strokeRect(hover.x * TS, hover.y * TS, TS, TS); }
+  }
+
+  function draw() {
+    const d = canvas.__d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.drawImage(ground, 0, 0);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (Z.occ[y][x] === 1) drawPathTile(x, y);
+    // entrance gate
+    const ex = ENT.x * TS, ey = ENT.y * TS;
+    ctx.fillStyle = '#5a3d24'; ctx.fillRect(ex + 2, ey - 8, 6, TS + 16); ctx.fillRect(ex + TS - 8, ey - 8, 6, TS + 16); ctx.fillRect(ex, ey - 16, TS, 9);
+    ctx.fillStyle = '#e8ecf8'; ctx.font = '700 7.5px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('ZOO', ex + TS / 2, ey - 9);
+    Z.encs.forEach(drawEnclosureFloor);
+    if (selEnc) { const e = Z.encs.find(q => q.id === selEnc); if (e) { ctx.strokeStyle = '#5b8cff'; ctx.lineWidth = 3; ctx.setLineDash([8, 5]); ctx.strokeRect(e.x * TS - 3, e.y * TS - 3, 3 * TS + 6, 3 * TS + 6); ctx.setLineDash([]); } }
+    Z.encs.forEach(drawFence);
+    ghost();
+    // depth sorted sprites
+    const items = [];
+    Z.trees.forEach(t => items.push({ y: t.y * TS + TS - 6, f: () => drawTree(t.x * TS + TS / 2, t.y * TS + TS - 6) }));
+    Z.stands.forEach(s => items.push({ y: s.y * TS + TS - 4, f: () => drawStand(s.x, s.y) }));
+    Z.encs.forEach(e => { e.trees.forEach(t => items.push({ y: t.y * TS + TS - 6, f: () => drawTree(t.x * TS + TS / 2, t.y * TS + TS - 6, 0.85) })); e.animals.forEach(a => items.push({ y: a.y, f: () => drawAnimal(a, e) })); });
+    guests.forEach(g => items.push({ y: g.y, f: () => drawGuest(g) }));
+    items.sort((a, b) => a.y - b.y).forEach(i => i.f());
+    // enclosure labels when no animals
+    Z.encs.forEach(e => { if (!e.animals.length) { ctx.fillStyle = 'rgba(10,16,36,.7)'; ctx.fillRect(e.x * TS + 22, e.y * TS + 58, 100, 26); ctx.fillStyle = '#e8ecf8'; ctx.font = '600 12px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Empty ' + BIOMES[e.biome].name.toLowerCase(), e.x * TS + 72, e.y * TS + 75); } });
+    if (Z.money < 0) { ctx.fillStyle = 'rgba(255,90,90,.12)'; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // ================= loop =================
+  let last = performance.now();
+  function loop(now) {
+    let dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!paused) { const steps = speed; for (let i = 0; i < steps; i++) sim(dt); }
+    draw();
+    if (now - lastUi > 250) { lastUi = now; renderStats(); renderGoals(); if (selEnc && Math.floor(now / 1000) % 2 === 0 && !document.activeElement.matches('button')) renderEnc(); }
+    requestAnimationFrame(loop);
+  }
+  if (!load()) newZoo();
+  $('price').value = Z.price; renderTools(); renderEnc(); renderStats(); renderGoals();
+  requestAnimationFrame(loop);
+  window.__zoo = { get Z() { return Z; }, place, buyAnimal, setSpeed, select(id) { selEnc = id; renderEnc(); }, sim };
+})();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Paper Scissors | Rahaf Alnakhebi</title>
+<style>
+  :root { --bg:#0b1020; --panel:#141b33; --line:#26304f; --text:#e8ecf8; --muted:#93a0c4; --accent:#5b8cff; --win:#3ecf8e; --lose:#ff6b6b; --draw:#f2c14e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: radial-gradient(1200px 600px at 50% -10%, #17224a, var(--bg)) fixed; color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; min-height: 100vh; }
+  .topbar { max-width: 1060px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+  .topbar a { color: var(--muted); text-decoration: none; font-size: 14px; } .topbar a:hover { color: #fff; }
+  .topbar h1 { font-size: 16px; font-weight: 600; letter-spacing: .08em; }
+  .layout { max-width: 1060px; margin: 0 auto; padding: 4px 16px 28px; display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .main { width: min(100%, 560px); display: flex; flex-direction: column; gap: 14px; }
+  .scorebar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; }
+  .scorebar .who { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .scorebar .num { font-size: 34px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .scorebar .mid { text-align: center; color: var(--muted); font-size: 12px; }
+  .scorebar .mid b { display: block; color: var(--text); font-size: 15px; }
+  .scorebar .r { text-align: right; }
+  .arena { position: relative; height: 470px; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse at 50% 50%, #1f6b4f 0%, #14483a 55%, #0d2f27 100%); border: 1px solid #1b4a3b; box-shadow: inset 0 0 90px rgba(0,0,0,.55), 0 18px 50px rgba(0,0,0,.4); }
+  .arena::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.015) 0 3px, transparent 3px 6px); pointer-events: none; }
+  .lbl { position: absolute; left: 14px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .lbl.top { top: 12px; } .lbl.bot { bottom: 12px; }
+  .hand { position: absolute; left: 50%; width: 170px; margin-left: -85px; transition: filter .3s, opacity .3s; filter: drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
+  .hand svg { display: block; width: 100%; height: auto; }
+  .hand.cpu { top: -30px; --d: 1; --r: 180deg; transform: rotate(180deg); }
+  .hand.you { bottom: -30px; --d: -1; --r: 0deg; }
+  .hand.shake { animation: bob .38s ease-in-out 3; }
+  .hand.reveal { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+  .hand.win { filter: drop-shadow(0 0 22px rgba(62,207,142,.85)) drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
+  .hand.lose { opacity: .5; filter: saturate(.5) drop-shadow(0 10px 10px rgba(0,0,0,.45)); }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(calc(var(--d) * 34px)) rotate(var(--r)); } }
+  @keyframes pop { 0% { transform: translateY(calc(var(--d) * 26px)) rotate(var(--r)) scale(.92); } 100% { transform: translateY(0) rotate(var(--r)) scale(1); } }
+  .center { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; z-index: 5; }
+  .center .big { display: inline-block; font-size: 34px; font-weight: 800; letter-spacing: .02em; padding: 6px 18px; border-radius: 12px; background: rgba(6,16,14,.55); backdrop-filter: blur(3px); text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .center .sub { margin-top: 8px; font-size: 14px; color: rgba(255,255,255,.85); text-shadow: 0 1px 6px rgba(0,0,0,.7); min-height: 20px; }
+  .big.w { color: var(--win); } .big.l { color: var(--lose); } .big.d { color: var(--draw); }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .choice { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 14px; padding: 10px 6px 12px; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .12s, border-color .12s; }
+  .choice:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
+  .choice:disabled { opacity: .5; cursor: default; }
+  .choice .ico { width: 54px; height: 62px; overflow: hidden; } .choice .ico svg { width: 100%; height: auto; display: block; margin-top: 2px; }
+  .choice b { font-size: 14px; } .choice small { color: var(--muted); font-size: 11px; }
+  .side { width: min(100%, 360px); display: flex; flex-direction: column; gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg button { background: #0e1530; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; } .seg label:first-child { margin-top: 0; }
+  .bar { display: grid; grid-template-columns: 70px 1fr 38px; gap: 8px; align-items: center; font-size: 13px; margin: 7px 0; }
+  .bar .track { height: 8px; background: #0e1530; border-radius: 6px; overflow: hidden; } .bar .fill { height: 100%; background: linear-gradient(90deg, #5b8cff, #8fb0ff); width: 0; transition: width .4s; }
+  .bar span:last-child { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; min-height: 16px; }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; display: block; } .dots .w { background: var(--win); } .dots .l { background: var(--lose); } .dots .d { background: var(--draw); }
+  .kv { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; } .kv b { display: block; font-size: 22px; } .kv span { font-size: 11px; color: var(--muted); }
+  .link { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; text-decoration: underline; font-family: inherit; margin-top: 10px; }
+  .endcard { position: absolute; inset: 0; background: rgba(6,12,24,.72); display: none; align-items: center; justify-content: center; z-index: 10; }
+  .endcard.show { display: flex; }
+  .endbox { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 28px; text-align: center; }
+  .endbox h2 { font-size: 24px; margin-bottom: 4px; } .endbox p { color: var(--muted); margin-bottom: 14px; font-size: 14px; }
+  .btn { background: var(--accent); color: #fff; border: none; border-radius: 9px; padding: 9px 18px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  @media (max-width: 520px) { .arena { height: 400px; } .hand { width: 140px; margin-left: -70px; } }
+</style>
+<link rel="stylesheet" href="../arcade.css"><script defer src="../arcade.js"></script></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0.3"><stop offset="0" stop-color="#f7d6b8"/><stop offset=".5" stop-color="#e8b794"/><stop offset="1" stop-color="#c98f69"/></linearGradient>
+    <linearGradient id="skinV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4cfae"/><stop offset="1" stop-color="#d49d77"/></linearGradient>
+    <linearGradient id="cuffU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset="1" stop-color="#25389a"/></linearGradient>
+    <linearGradient id="cuffC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#546079"/><stop offset="1" stop-color="#2f3750"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="topbar"><a href="../../projects.html#projects">&larr; Back to portfolio</a><h1>ROCK PAPER SCISSORS</h1><span style="width:110px"></span></div>
+
+<div class="layout">
+  <div class="main">
+    <div class="scorebar">
+      <div><div class="who">You</div><div class="num" id="sYou">0</div></div>
+      <div class="mid"><b id="matchLbl">Best of 5</b><span id="roundLbl">Round 1</span></div>
+      <div class="r"><div class="who">Computer</div><div class="num" id="sCpu">0</div></div>
+    </div>
+    <div class="arena" id="arena">
+      <span class="lbl top">Computer</span><span class="lbl bot">You</span>
+      <div class="hand cpu" id="hCpu"></div>
+      <div class="hand you" id="hYou"></div>
+      <div class="center"><div class="big" id="big" style="display:none"></div><div class="sub" id="sub">Choose your move</div></div>
+      <div class="endcard" id="endcard"><div class="endbox"><h2 id="endTitle"></h2><p id="endText"></p><button class="btn" id="againBtn" type="button">Play again</button></div></div>
+    </div>
+    <div class="choices" id="choices"></div>
+  </div>
+
+  <div class="side">
+    <div class="card seg">
+      <label>Match length</label>
+      <div class="row" id="lenSeg"><button data-v="3">Best of 3</button><button data-v="5" class="on">Best of 5</button><button data-v="7">Best of 7</button><button data-v="0">Endless</button></div>
+      <label>Opponent</label>
+      <div class="row" id="aiSeg"><button data-v="random">Random</button><button data-v="adaptive" class="on">Adaptive</button></div>
+    </div>
+    <div class="card"><h3>Round history</h3><div class="dots" id="dots"></div></div>
+    <div class="card"><h3>Your tendencies</h3><div id="bars"></div></div>
+    <div class="card"><h3>All time</h3><div class="kv"><div><b id="tW">0</b><span>Wins</span></div><div><b id="tL">0</b><span>Losses</span></div><div><b id="tS">0</b><span>Best streak</span></div></div><button class="link" id="resetStats" type="button">Reset statistics</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  // ---------- hand artwork ----------
+  const OUT = 'stroke="#a9744f" stroke-width="1.6"';
+  const finger = (x, y, w, h, nail) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + w / 2 + '" fill="url(#skin)" ' + OUT + '/>' +
+    (nail ? '<rect x="' + (x + 4) + '" y="' + (y + 5) + '" width="' + (w - 8) + '" height="13" rx="5" fill="#fbe7da" opacity=".75"/>' : '');
+  const crease = (x, y, w) => '<path d="M' + x + ' ' + y + ' q' + w / 2 + ' 4 ' + w + ' 0" stroke="#b9845f" stroke-width="1.3" fill="none" opacity=".7"/>';
+  function wrist(cuff) {
+    return '<rect x="64" y="190" width="72" height="62" rx="14" fill="url(#skinV)" ' + OUT + '/>' +
+           '<rect x="48" y="238" width="104" height="60" rx="12" fill="url(#' + cuff + ')" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>' +
+           '<rect x="48" y="238" width="104" height="9" rx="4" fill="rgba(255,255,255,.18)"/>';
+  }
+  function art(kind, cuff) {
+    let g = wrist(cuff);
+    if (kind === 'rock') {
+      g += '<rect x="46" y="76" width="108" height="124" rx="36" fill="url(#skin)" ' + OUT + '/>';
+      [[50, 70], [75, 64], [100, 67], [125, 78]].forEach(p => { g += finger(p[0], p[1], 25, 78, false) + crease(p[0] + 4, p[1] + 40, 17); });
+      g += '<g transform="rotate(-9 100 156)"><rect x="40" y="140" width="104" height="32" rx="16" fill="url(#skin)" ' + OUT + '/><path d="M118 148 q8 8 0 18" stroke="#b9845f" stroke-width="1.3" fill="none" opacity=".7"/></g>';
+    } else if (kind === 'paper') {
+      g += '<g transform="rotate(-52 62 176)"><rect x="6" y="158" width="76" height="26" rx="13" fill="url(#skin)" ' + OUT + '/><rect x="14" y="163" width="12" height="15" rx="6" fill="#fbe7da" opacity=".75"/></g>';
+      g += '<rect x="50" y="116" width="100" height="100" rx="30" fill="url(#skin)" ' + OUT + '/>';
+      [[54, 52], [78, 32], [102, 42], [126, 76]].forEach(p => { g += finger(p[0], p[1], 22, 130 - (p[1] - 40) * 0.2 - 0, true); });
+      g += '<path d="M66 178 q34 14 68 0" stroke="#b9845f" stroke-width="1.4" fill="none" opacity=".55"/>';
+    } else {
+      g += '<rect x="50" y="116" width="100" height="100" rx="30" fill="url(#skin)" ' + OUT + '/>';
+      g += '<g transform="rotate(-11 65 160)">' + finger(54, 26, 24, 150, true) + '</g>';
+      g += '<g transform="rotate(11 135 160)">' + finger(104, 22, 24, 152, true) + '</g>';
+      g += finger(100, 120, 24, 62, false) + finger(124, 128, 22, 56, false);
+      g += '<g transform="rotate(-12 100 172)"><rect x="48" y="160" width="96" height="30" rx="15" fill="url(#skin)" ' + OUT + '/></g>';
+    }
+    return '<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">' + g + '</svg>';
+  }
+  const MOVES = ['rock', 'paper', 'scissors'];
+  const NAME = { rock: 'Rock', paper: 'Paper', scissors: 'Scissors' };
+  const BEATS = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+  const VERB = { rock: 'Rock crushes scissors', paper: 'Paper covers rock', scissors: 'Scissors cut paper' };
+  const KEYHINT = { rock: 'R', paper: 'P', scissors: 'S' };
+
+  const $ = (id) => document.getElementById(id);
+  const hYou = $('hYou'), hCpu = $('hCpu'), big = $('big'), sub = $('sub');
+  const show = (el, kind, cuff) => { el.innerHTML = art(kind, cuff); };
+  show(hYou, 'rock', 'cuffU'); show(hCpu, 'rock', 'cuffC');
+
+  const choices = $('choices');
+  MOVES.forEach(m => {
+    const b = document.createElement('button'); b.className = 'choice'; b.type = 'button'; b.dataset.m = m;
+    b.innerHTML = '<span class="ico">' + art(m, 'cuffU') + '</span><b>' + NAME[m] + '</b><small>Key ' + KEYHINT[m] + '</small>';
+    b.addEventListener('click', () => play(m)); choices.appendChild(b);
+  });
+
+  // ---------- storage ----------
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  let totals = { w: 0, l: 0, s: 0 };
+  try { const t = JSON.parse(store.get('rahaf-rps-totals') || 'null'); if (t) totals = t; } catch (e) {}
+  const saveTotals = () => store.set('rahaf-rps-totals', JSON.stringify(totals));
+
+  // ---------- state ----------
+  let target = 3, aiMode = 'adaptive', busy = false, over = false;
+  let you = 0, cpu = 0, round = 1, streak = 0;
+  let hist = [];            // player's moves
+  const counts = { rock: 0, paper: 0, scissors: 0 };
+  const trans = {};         // order-2 transition table
+  const dots = [];
+
+  function aiPick() {
+    const rnd = MOVES[Math.floor(Math.random() * 3)];
+    if (aiMode === 'random' || hist.length < 2) return rnd;
+    let pred = null;
+    const k2 = hist.slice(-2).join('>'), k1 = hist.slice(-1)[0];
+    const pick = (t) => { if (!t) return null; let best = null, bv = 0; MOVES.forEach(m => { if ((t[m] || 0) > bv) { bv = t[m]; best = m; } }); return best; };
+    pred = pick(trans[k2]) || pick(trans[k1]);
+    if (!pred) { let bv = 0; MOVES.forEach(m => { if (counts[m] > bv) { bv = counts[m]; pred = m; } }); }
+    if (!pred || Math.random() < 0.28) return rnd;
+    return MOVES.find(m => BEATS[m] === pred);   // the move that beats the predicted one
+  }
+  function learn(m) {
+    const prev1 = hist.slice(-1)[0], prev2 = hist.slice(-2).join('>');
+    if (hist.length >= 2) { trans[prev2] = trans[prev2] || {}; trans[prev2][m] = (trans[prev2][m] || 0) + 1; }
+    if (hist.length >= 1) { trans[prev1] = trans[prev1] || {}; trans[prev1][m] = (trans[prev1][m] || 0) + 1; }
+    counts[m]++; hist.push(m);
+  }
+
+  function setBig(text, cls) { if (!text) { big.style.display = 'none'; return; } big.style.display = 'inline-block'; big.className = 'big ' + (cls || ''); big.textContent = text; }
+  function lock(v) { document.querySelectorAll('.choice').forEach(b => b.disabled = v); }
+
+  function play(m) {
+    if (busy || over) return;
+    busy = true; lock(true);
+    const c = aiPick();
+    hYou.className = 'hand you'; hCpu.className = 'hand cpu';
+    show(hYou, 'rock', 'cuffU'); show(hCpu, 'rock', 'cuffC');
+    void hYou.offsetWidth;
+    hYou.classList.add('shake'); hCpu.classList.add('shake');
+    sub.textContent = ''; setBig('Rock', '');
+    setTimeout(() => setBig('Paper', ''), 380);
+    setTimeout(() => setBig('Scissors', ''), 760);
+    setTimeout(() => reveal(m, c), 1150);
+  }
+  function reveal(m, c) {
+    hYou.classList.remove('shake'); hCpu.classList.remove('shake');
+    show(hYou, m, 'cuffU'); show(hCpu, c, 'cuffC');
+    hYou.classList.add('reveal'); hCpu.classList.add('reveal');
+    let res = m === c ? 'd' : (BEATS[m] === c ? 'w' : 'l');
+    if (res === 'w') { you++; streak++; hYou.classList.add('win'); hCpu.classList.add('lose'); totals.w++; if (streak > totals.s) totals.s = streak; setBig('You win', 'w'); sub.textContent = VERB[m]; }
+    else if (res === 'l') { cpu++; streak = 0; hCpu.classList.add('win'); hYou.classList.add('lose'); totals.l++; setBig('Computer wins', 'l'); sub.textContent = VERB[c]; }
+    else { setBig('Draw', 'd'); sub.textContent = 'Both chose ' + NAME[m].toLowerCase(); }
+    dots.push(res); learn(m); saveTotals();
+    $('sYou').textContent = you; $('sCpu').textContent = cpu;
+    round++; $('roundLbl').textContent = 'Round ' + round;
+    renderSide();
+    const need = target ? Math.ceil(target / 2) : 0;
+    if (target && (you >= need || cpu >= need)) {
+      setTimeout(() => {
+        over = true; const won = you > cpu;
+        $('endTitle').textContent = won ? 'You won the match' : 'Computer won the match';
+        $('endText').textContent = 'Final score ' + you + ' to ' + cpu;
+        $('endcard').classList.add('show'); busy = false;
+      }, 1100);
+    } else setTimeout(() => { busy = false; lock(false); }, 500);
+  }
+  function renderSide() {
+    $('dots').innerHTML = dots.slice(-24).map(r => '<i class="' + r + '" title="' + { w: 'Win', l: 'Loss', d: 'Draw' }[r] + '"></i>').join('');
+    const total = hist.length || 1;
+    $('bars').innerHTML = MOVES.map(m => { const p = Math.round(counts[m] / total * 100); return '<div class="bar"><span>' + NAME[m] + '</span><div class="track"><div class="fill" style="width:' + p + '%"></div></div><span>' + p + '%</span></div>'; }).join('');
+    $('tW').textContent = totals.w; $('tL').textContent = totals.l; $('tS').textContent = totals.s;
+  }
+  function newMatch() {
+    you = 0; cpu = 0; round = 1; busy = false; over = false; dots.length = 0;
+    $('sYou').textContent = 0; $('sCpu').textContent = 0; $('roundLbl').textContent = 'Round 1';
+    $('matchLbl').textContent = target ? 'Best of ' + target : 'Endless';
+    hYou.className = 'hand you'; hCpu.className = 'hand cpu'; show(hYou, 'rock', 'cuffU'); show(hCpu, 'rock', 'cuffC');
+    setBig(''); sub.textContent = 'Choose your move'; $('endcard').classList.remove('show'); lock(false); renderSide();
+  }
+  $('againBtn').addEventListener('click', newMatch);
+  function seg(id, fn) {
+    $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v);
+    }));
+  }
+  seg('lenSeg', v => { target = +v; newMatch(); });
+  seg('aiSeg', v => { aiMode = v; });
+  $('resetStats').addEventListener('click', () => { totals = { w: 0, l: 0, s: 0 }; saveTotals(); renderSide(); });
+  window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'r') play('rock'); else if (k === 'p') play('paper'); else if (k === 's') play('scissors'); else if (k === '1') play('rock'); else if (k === '2') play('paper'); else if (k === '3') play('scissors'); });
+  target = 5; newMatch();
+  window.__rps = { play };
+})();
+</script>
+</body>
+</html>
+
